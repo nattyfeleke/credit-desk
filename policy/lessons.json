@@ -1,0 +1,10 @@
+{
+  "version": "L0",
+  "knobs": {"max_move": 0.25, "raise_step": 0.10, "trim_step": 0.05, "default_cap_share": 0.20,
+            "outlook_floor": 2, "outlook_ceiling": 95, "base_rate_pct": 8},
+  "lessons": [
+    "L0 (from the brief, not yet tested): the general agent's 28-point quarter doubled one coffee exporter's limit while its twin stayed flat; grow in steps and watch what the money does.",
+    "L0 (from the brief, not yet tested): it cut an edible oil importer from 5,152 to 120 over five weeks; harsh steps can push out a customer and its chain.",
+    "L0 (from the brief, not yet tested): security came late and on only three borrowers; ask early while trading."
+  ]
+}

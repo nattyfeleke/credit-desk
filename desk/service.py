@@ -1,0 +1,313 @@
+"""The Sim Hours front door: operator contract operator@1.0.0 over the relay transport.
+Ported from the Week 3 operator agent (kestrel/simhours.py, same author), cut down for the desk.
+
+    uv run python -m desk.service              # connect out to Sim Hours and serve runs
+    uv run python -m desk.service --once       # take one item, answer it, exit (smoke test)
+
+Settings come from the environment or an untracked .env and are never printed:
+    DESK_RELAY_URL / DESK_RELAY_KEY   (falls back to KESTREL_RELAY_URL / KESTREL_RELAY_KEY: the same
+                                       relay endpoint "natty-operator" serves both weeks)
+    OPENROUTER_API_KEY, OPENROUTER_MODEL   the model (desk/models.py)
+    LANGFUSE_*                              tracing (desk/tracing.py), optional
+    DESK_TAG                                practice | graded (default practice)
+
+    describe       health check, no state needed
+    start_session  one state folder per run_id under var/runs/; opens the desk in the background.
+                   A repeat answers the first answer
+    deliver        a tick -> DeskAgent.on_tick. A repeated event_id answers the first answer and
+                   works nothing twice; a slow week answers "accepted" in time and goes on working
+    status         idle | working | stopped
+    stop           writes control.json at once; every desk write reads it first
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sqlite3
+import threading
+import time
+import traceback
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from desk.agent import DeskAgent
+from desk.mcp_client import MCPClient, MCPError
+from desk.models import DEFAULT_MODEL, ModelClient
+from desk.tools import DeskTools
+from desk.tracing import Tracer, git_commit
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTRACT = {"contract": "operator", "contract_version": "1"}
+VERSION = "0.2.0"
+
+
+def load_env(path: Path) -> None:
+    """Read KEY=VALUE lines into os.environ (no overwrite). Values are never printed."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip().removeprefix("export ").strip(), v.strip().strip('"').strip("'"))
+
+
+class DeskService:
+    def __init__(self, base: Path, world_factory=None, models_factory=None, deliver_wait_s: float = 45.0):
+        self.base = Path(base)
+        self.base.mkdir(parents=True, exist_ok=True)
+        self.world_factory = world_factory or (lambda cfg: MCPClient(cfg["mcp_url"], cfg["operator_token"]))
+        self.models_factory = models_factory or (lambda tracer: ModelClient(tracer=tracer))
+        self.deliver_wait_s = deliver_wait_s
+        self.db = sqlite3.connect(self.base / "answers.db", check_same_thread=False, isolation_level=None)
+        self.db.execute("CREATE TABLE IF NOT EXISTS answers (key TEXT PRIMARY KEY, answer TEXT, wall INTEGER)")
+        self.dblock = threading.RLock()
+        self.agent: DeskAgent | None = None
+        self.run_id: str | None = None
+        self.busy = threading.Event()
+        self.inflight: dict[str, threading.Event] = {}
+        last = self._get("current_run")
+        if last:  # restarted mid-run: reopen it; weeks already worked stay worked (state.json)
+            try:
+                self._open(last["run_id"], json.loads((self.base / last["run_id"] / "session.json").read_text("utf-8")))
+            except (OSError, ValueError):
+                pass
+
+    # -- stored first answers
+    def _get(self, key: str):
+        with self.dblock:
+            r = self.db.execute("SELECT answer FROM answers WHERE key=?", (key,)).fetchone()
+        return json.loads(r[0]) if r else None
+
+    def _put(self, key: str, ans: dict, replace: bool = False) -> dict:
+        with self.dblock:
+            verb = "INSERT OR REPLACE" if replace else "INSERT OR IGNORE"
+            self.db.execute(f"{verb} INTO answers VALUES (?,?,?)", (key, json.dumps(ans), int(time.time())))
+        return self._get(key)
+
+    def stopped(self) -> bool:
+        if not self.run_id:
+            return False
+        try:
+            return bool(json.loads((self.base / self.run_id / "control.json").read_text("utf-8")).get("stopped"))
+        except (OSError, ValueError):
+            return False
+
+    def _open(self, run_id: str, cfg: dict) -> None:
+        state = self.base / run_id
+        state.mkdir(parents=True, exist_ok=True)
+        self.run_id = run_id
+        tags = [os.environ.get("DESK_TAG", "practice")]
+        world = self.world_factory(cfg)
+        tracer = Tracer(run_id, tags=tags, model=os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL),
+                        prompt_version=VERSION)
+        caller = world.call if isinstance(world, MCPClient) else world   # tests pass a FakeDesk (callable)
+        tools = DeskTools(caller, state, tracer=tracer, is_stopped=self.stopped,
+                          list_tools=getattr(world, "list_tools", None))
+        self.agent = DeskAgent(run_id, state, tools, models=self.models_factory(tracer), tracer=tracer)
+        (state / "version.json").write_text(json.dumps({"version": VERSION, "commit": git_commit(), "tags": tags,
+                                                        "models": self.agent.models.names,
+                                                        "lessons": self.agent.lessons["version"]}), encoding="utf-8")
+
+    # 1 ------------------------------------------------------------------ describe
+    def describe(self, args: dict | None = None) -> dict:
+        return {**CONTRACT, "name": "credit-desk", "version": VERSION,
+                "models": [os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL)],
+                "capabilities": ["code_checks_funds_nbe_move", "tick_once", "kill_switch", "langfuse_traces"]}
+
+    # 2 ------------------------------------------------------------------ start_session
+    def start_session(self, args: dict) -> dict:
+        run_id = str(args.get("run_id") or "")
+        if not run_id:
+            return {"accepted": False, "message": "run_id is missing"}
+        first = self._get(f"start:{run_id}")
+        if first:
+            return first
+        world = args.get("world") or {}
+        if not world.get("mcp_url") or not world.get("operator_token"):
+            return self._put(f"start:{run_id}", {"accepted": False, "message": "world.mcp_url and operator_token are required"})
+        cfg = {"run_id": run_id, "mcp_url": world["mcp_url"], "operator_token": world["operator_token"],
+               "expires_at": world.get("expires_at")}
+        state = self.base / run_id
+        state.mkdir(parents=True, exist_ok=True)
+        (state / "session.json").write_text(json.dumps(cfg), encoding="utf-8")  # var/ is git-ignored
+        (state / "brief.json").write_text(json.dumps({k: v for k, v in args.items() if k != "world"}, indent=1,
+                                                     default=str), encoding="utf-8")
+        self._open(run_id, cfg)
+        self._put("current_run", {"run_id": run_id}, replace=True)
+        ans = self._put(f"start:{run_id}", {"accepted": True, "message": "credit-desk: session open; opening the desk"})
+        threading.Thread(target=self._open_desk, daemon=True).start()
+        return ans
+
+    def _open_desk(self) -> None:
+        try:
+            self.agent.open()
+        except Exception:
+            (self.base / self.run_id / "errors.log").open("a", encoding="utf-8").write(traceback.format_exc() + "\n")
+
+    # 3 ------------------------------------------------------------------ deliver
+    def deliver(self, args: dict) -> dict:
+        eid = str(args.get("event_id") or "")
+        if not eid:
+            return {"event_id": "", "status": "ignored", "summary": "no event_id"}
+        if self.run_id:
+            with open(self.base / self.run_id / "events.jsonl", "a", encoding="utf-8") as f:
+                f.write(json.dumps({"wall": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **args}, default=str) + "\n")
+        key = f"deliver:{self.run_id}:{eid}"
+        first = self._get(key)
+        if first and first.get("status") != "accepted":
+            return first
+        if self.agent is None:
+            return {"event_id": eid, "status": "ignored", "summary": "no open session"}
+        if str(args.get("kind") or "tick") != "tick":
+            return self._put(key, {"event_id": eid, "status": "ignored", "summary": f"kind {args.get('kind')} is not used"})
+        box: dict = {}
+
+        def work():
+            try:
+                self.busy.set()
+                summary = self.agent.on_tick(eid, args.get("payload") or {})
+                box["ans"] = self._put(key, {"event_id": eid, "status": "handled", "summary": summary[:2000]}, replace=True)
+            except Exception as exc:
+                (self.base / self.run_id / "errors.log").open("a", encoding="utf-8").write(traceback.format_exc() + "\n")
+                box["ans"] = self._put(key, {"event_id": eid, "status": "accepted",
+                                             "summary": f"error: {str(exc)[:300]}"}, replace=True)
+            finally:
+                self.busy.clear()
+                done.set()
+
+        with self.dblock:
+            done = self.inflight.get(key)
+            if done is None:
+                done = threading.Event()
+                self.inflight[key] = done
+                threading.Thread(target=work, daemon=True).start()
+        if done.wait(timeout=self.deliver_wait_s) and self._get(key):
+            return self._get(key)
+        return self._put(key, {"event_id": eid, "status": "accepted",
+                               "summary": "working on the week; the moves are in the desk and the trace"})
+
+    # 4 ------------------------------------------------------------------ status
+    def status(self, args: dict | None = None) -> dict:
+        if self.agent is None:
+            return {"state": "idle", "in_flight": []}
+        state = "stopped" if self.stopped() else "working" if self.busy.is_set() else "idle"
+        return {"state": state, "in_flight": [], "memory_version": f"{self.run_id}:{len(self.agent.state['weeks_done'])}"}
+
+    # 5 ------------------------------------------------------------------ stop
+    def stop(self, args: dict) -> dict:
+        sid = str(args.get("stop_id") or "stop")
+        first = self._get(f"stop:{self.run_id}:{sid}")
+        if first:
+            return first
+        if self.run_id:
+            ctl = self.base / self.run_id / "control.json"
+            tmp = ctl.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"stopped": True, "stop_id": sid, "reason": args.get("reason", "")}), "utf-8")
+            os.replace(tmp, ctl)
+        return self._put(f"stop:{self.run_id}:{sid}", {"stopped": True, "open_actions": 0})
+
+    TOOLS = ("describe", "start_session", "deliver", "status", "stop")
+
+    def call(self, tool: str, args: dict) -> dict:
+        if tool not in self.TOOLS:
+            raise MCPError("unknown_tool", tool)
+        return getattr(self, tool)(args or {})
+
+
+class Relay:
+    """endpoint_inbox_next -> ack -> work on a worker -> endpoint_reply (same loop as Week 3)."""
+
+    def __init__(self, svc: DeskService, client: MCPClient, workers: int = 6):
+        self.svc, self.client = svc, client
+        self.pool = ThreadPoolExecutor(max_workers=workers)
+        self.db = sqlite3.connect(svc.base / "relay.db", check_same_thread=False, isolation_level=None)
+        self.db.execute("CREATE TABLE IF NOT EXISTS replied (message_id TEXT PRIMARY KEY, output TEXT)")
+        self.lock = threading.Lock()
+
+    def handle(self, item: dict) -> None:
+        mid = item["message_id"]
+        with self.lock:
+            r = self.db.execute("SELECT output FROM replied WHERE message_id=?", (mid,)).fetchone()
+        if r:
+            return self._reply(mid, json.loads(r[0]))
+        try:
+            kind = item.get("kind")
+            if kind == "health":
+                out = self.svc.describe()
+            elif kind == "call":
+                out = self.svc.call(item.get("tool", ""), item.get("args") or {})
+            elif kind == "probe":
+                out = {"status": 404, "body": {"error": "credit-desk serves no HTTP probes"}}
+            else:
+                out = {}
+        except Exception:
+            traceback.print_exc()
+            tool, args = item.get("tool", ""), item.get("args") or {}
+            out = {"deliver": {"event_id": str(args.get("event_id", "")), "status": "accepted", "summary": "internal error"},
+                   "status": {"state": "working", "in_flight": []}, "stop": {"stopped": True, "open_actions": 0},
+                   "start_session": {"accepted": False, "message": "internal error"}}.get(tool, self.svc.describe())
+        if not (item.get("tool") == "deliver" and out.get("status") == "accepted"):
+            with self.lock:  # an 'accepted' deliver is not final: a retry should see the finished answer
+                self.db.execute("INSERT OR IGNORE INTO replied VALUES (?,?)", (mid, json.dumps(out)))
+        self._reply(mid, out)
+
+    def _reply(self, mid: str, output: dict) -> None:
+        for attempt in range(3):
+            try:
+                self.client.call("endpoint_reply", {"message_id": mid, "output": output}, timeout=30)
+                return
+            except Exception as exc:
+                if attempt == 2:
+                    print(f"reply for {mid} failed: {exc}", flush=True)
+                time.sleep(1 + attempt)
+
+    def run(self, once: bool = False) -> None:
+        backoff = 1
+        while True:
+            try:
+                data = self.client.call("endpoint_inbox_next", {"wait_s": 20}, timeout=35) or {}
+                backoff = 1
+            except Exception as exc:
+                print(f"relay poll failed ({str(exc)[:80]}); retrying in {backoff}s", flush=True)
+                time.sleep(backoff)
+                backoff = min(backoff * 2, 30)
+                continue
+            item = data.get("item")
+            if not item:
+                if once:
+                    return
+                continue
+            try:
+                self.client.call("endpoint_inbox_ack", {"message_id": item["message_id"]}, timeout=15)
+            except Exception:
+                pass
+            print(f"item {item.get('kind')} {item.get('tool', '')} {item['message_id'][:12]}", flush=True)
+            fut = self.pool.submit(self.handle, item)
+            if once:
+                fut.result()
+                return
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Serve the credit desk over the Sim Hours relay")
+    ap.add_argument("--state", default=str(ROOT / "var" / "runs"))
+    ap.add_argument("--once", action="store_true")
+    a = ap.parse_args()
+    load_env(ROOT / ".env")
+    url = os.environ.get("DESK_RELAY_URL") or os.environ.get("KESTREL_RELAY_URL")
+    key = os.environ.get("DESK_RELAY_KEY") or os.environ.get("KESTREL_RELAY_KEY")
+    if not url or not key:
+        raise SystemExit("set DESK_RELAY_URL and DESK_RELAY_KEY in .env (never committed)")
+    svc = DeskService(Path(a.state))
+    m = ModelClient(providers=None)
+    print(f"credit-desk {VERSION}: relay connected; models: {m.names or 'none (code fallback)'}; "
+          f"tracing: {'on' if os.environ.get('LANGFUSE_PUBLIC_KEY') else 'off'}", flush=True)
+    Relay(svc, MCPClient(url, key)).run(once=a.once)
+
+
+if __name__ == "__main__":
+    main()

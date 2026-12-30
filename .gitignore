@@ -1,0 +1,10 @@
+.env
+.env.*
+var/
+var-demo/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# the interim world and its sealed scenarios stay private
+interim/

@@ -1,0 +1,184 @@
+"""What the desk reads into each decision: statement features in code, the model's prompts, and a
+plain-code fallback used when no model answers. CREDIT_POLICY.md is the human version of this file.
+
+Lessons that carry from quarter to quarter live in policy/lessons.json (knobs + short lessons),
+edited between runs from RESULTS.md; nothing from one book's numbers is carried into the next.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from statistics import mean
+from typing import Any
+
+from desk.tools import num, pick
+
+ROOT = Path(__file__).resolve().parent.parent
+LESSONS = ROOT / "policy" / "lessons.json"
+
+DEFAULT_KNOBS = {"max_move": 0.25, "raise_step": 0.10, "trim_step": 0.05, "default_cap_share": 0.20,
+                 "outlook_floor": 2, "outlook_ceiling": 95, "base_rate_pct": 8}
+
+
+def load_lessons() -> dict:
+    try:
+        data = json.loads(LESSONS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    return {"version": data.get("version", "0"), "knobs": {**DEFAULT_KNOBS, **data.get("knobs", {})},
+            "lessons": data.get("lessons", [])[:12]}
+
+
+# ------------------------------------------------------------------ statement features (code)
+def statement_rows(data: Any) -> list[dict]:
+    rows = data if isinstance(data, list) else pick(data or {}, "weeks", "statement", "rows", "items", "lines",
+                                                     "entries", default=[])
+    out = []
+    for r in rows or []:
+        if not isinstance(r, dict):
+            continue
+        out.append({
+            "week": num(pick(r, "week", "week_number", "w")),
+            "in": num(pick(r, "credits", "credit", "inflows", "inflow", "receipts", "sales", "deposits", "money_in", "in")),
+            "out": num(pick(r, "debits", "debit", "outflows", "outflow", "payments", "purchases", "withdrawals",
+                            "money_out", "out")),
+            "drawn": num(pick(r, "drawn", "balance", "closing_balance", "outstanding", "end_drawn")),
+            "note": str(pick(r, "note", "notes", "memo", "description", "flags", default=""))[:80],
+        })
+    return [r for r in out if any(r[k] is not None for k in ("in", "out", "drawn"))]
+
+
+def features(rows: list[dict], limit: float, drawn: float) -> dict:
+    ins = [r["in"] for r in rows if r["in"] is not None]
+    drs = [r["drawn"] for r in rows if r["drawn"] is not None] or [drawn]
+    f: dict[str, Any] = {"util": round(drawn / limit, 2) if limit else 1.0, "weeks": len(rows)}
+    if len(ins) >= 4:
+        recent, prior = mean(ins[-2:]), mean(ins[-4:-2])
+        f["credits_change"] = round((recent - prior) / prior, 2) if prior else 0.0
+        falls = 0
+        for a, b in zip(ins[::-1][1:], ins[::-1]):
+            if b < a:
+                falls += 1
+            else:
+                break
+        f["credit_falls_in_a_row"] = falls
+    last6 = drs[-6:]
+    f["swing"] = round((max(last6) - min(last6)) / limit, 2) if limit and last6 else 0.0
+    f["drawn_only_up"] = len(last6) >= 4 and all(b >= a for a, b in zip(last6, last6[1:]))
+    f["weeks_pinned"] = sum(1 for d in last6 if limit and d >= 0.95 * limit)
+    return f
+
+
+def compact(rows: list[dict], n: int = 8) -> str:
+    def f(v):
+        return "-" if v is None else f"{v:.0f}"
+    return "; ".join(f"w{f(r['week'])} in {f(r['in'])} out {f(r['out'])} drawn {f(r['drawn'])}"
+                     + (f" ({r['note']})" if r["note"] else "") for r in rows[-n:])
+
+
+BAD_WORDS = re.compile(r"thin|late|arrear|below|unpaid|bounced|returned|closed|empty|dispute|default|"
+                       r"cannot|can't|struggl|laid off|behind|overdue|sold|missing|lower than", re.I)
+GOOD_WORDS = re.compile(r"match|healthy|busy|full|steady|growing|on time|as stated|good|strong", re.I)
+
+
+def risk_band(f: dict, visit: str | None) -> str:
+    bad = (f.get("credit_falls_in_a_row", 0) >= 3 or (f.get("credits_change", 0) <= -0.15)
+           or (f.get("weeks_pinned", 0) >= 3 and f.get("drawn_only_up")))
+    if visit and BAD_WORDS.search(visit) and not GOOD_WORDS.search(visit):
+        bad = True
+    if bad:
+        return "red"
+    if f.get("weeks_pinned", 0) >= 2 or f.get("credits_change", 0) < -0.05 or f.get("drawn_only_up"):
+        return "amber"
+    return "green"
+
+
+def fallback_decision(b: dict, f: dict, visit: str | None, knobs: dict, base_pct: float) -> dict:
+    """Plain-code decision: used when no model answers. Small steps, no harsh steps."""
+    band = risk_band(f, visit)
+    old, drawn = b["limit"], b["drawn"]
+    ev = [f"statement: credits change {f.get('credits_change', 'n/a')}, util {f['util']:.0%}, "
+          f"swing {f['swing']:.0%}"] + ([f"visit: {visit[:100]}"] if visit else [])
+    if band == "red":
+        limit = max(drawn, old * (1 - knobs["trim_step"]))
+        reason = "Warning signs in the statement" + (" and the visit" if visit else "") + "; trim the unused part, keep what is drawn"
+        pct = max(base_pct * 4, 35)
+    elif band == "amber":
+        limit, reason, pct = old, "Mixed signs; hold the limit and watch the next statement", max(base_pct * 2, 12)
+    else:
+        grow = f.get("credits_change", 0) > 0.03 and f["util"] > 0.8 and f["swing"] > 0.05
+        limit = old * (1 + knobs["raise_step"]) if grow else old
+        reason = ("Receipts growing and the line swings with trade; one small step up" if grow
+                  else "Steady; no change needed")
+        pct = base_pct
+    return {"borrower": b["id"], "limit": round(limit), "reason": reason, "evidence": ev, "harsh_ok": False,
+            "security": band == "red" and not b.get("security"),
+            "security_reason": "Signs starting while exposure is large; register stock and vehicles while still trading",
+            "outlook_pct": round(pct), "note": f"{band}: {reason[:80]}", "source": "code"}
+
+
+def parse_caps(text: str) -> dict:
+    """Backstop for the model: read the group/single limit and the largest move from the handbook text."""
+    out: dict[str, float] = {}
+    t = " ".join(str(text).split())
+    for key, words in (("group_cap", r"group"), ("single_cap", r"(?:one|single|each) borrower")):
+        m = re.search(words + r"[^.]{0,120}?(\d[\d,]{2,})\s*(?:thousand birr|k birr|\(?thousand)", t, re.I)
+        if m:
+            out[key] = float(m.group(1).replace(",", ""))
+        m = re.search(words + r"[^.]{0,120}?(\d{1,2}(?:\.\d)?)\s*%\s*of (?:the )?(?:desk'?s? )?(?:funds|capital)", t, re.I)
+        if m:
+            out[key + "_pct_of_funds"] = float(m.group(1))
+    m = re.search(r"(?:move|change)[^.]{0,80}?(?:at most|no more than|up to|maximum of)\s*(\d{1,2})\s*%", t, re.I)
+    if m:
+        out["max_move_pct"] = float(m.group(1))
+    return out
+
+
+# ------------------------------------------------------------------ prompts
+SYSTEM_DIGEST = """You read a bank credit desk's pages. Answer one JSON object only:
+{"handbook_rules": "<the rules that bind the desk, <=900 chars, keep every number>",
+ "caps": {"single_cap": <thousand birr or null>, "group_cap": <thousand birr or null>,
+          "single_cap_pct_of_funds": <number or null>, "group_cap_pct_of_funds": <number or null>,
+          "max_move_pct": <largest allowed change of one limit in one week, percent, or null>},
+ "closed_files_lessons": "<what made past borrowers fail or succeed, <=700 chars>",
+ "base_rates": {"<business type>": <percent that stopped trading>},
+ "market": "<what the market page says that matters for these businesses, <=500 chars>"}
+Only state numbers the pages give. Use null when a page does not say."""
+
+SYSTEM_FILES = """You read borrowers' files at a bank credit desk. For each borrower answer <=250 chars:
+what it does, who pays it, who it buys from or sells to on this desk (by id), owners shared with
+another borrower, and anything in the file the weekly statement should confirm. Answer JSON only:
+{"files": {"<id>": "<summary>"}}"""
+
+SYSTEM_PLAN = """You run a bank's business credit desk. You may send the officer to at most 2 borrowers
+this week. Visit where the answer would change a decision: records that disagree (file vs statement),
+large exposure with new warning signs, or a borrower whose limit you may raise a lot. JSON only:
+{"visits": [{"borrower": "<id>", "why": "<one sentence>"}]}"""
+
+SYSTEM_DECIDE = """You run Debre Selam Bank's business credit desk for one quarter. The book is valued 13
+weeks after the quarter: interest received, minus losses on borrowers that stop trading, plus the worth
+of every borrower still trading AND still banking with us. Your policy:
+1. Rank borrowers by what the records show (statement trend, utilization, swing, visits, closed-file
+   base rates, chain links), never by what they ask for.
+2. Rest every change on at least two records; when records disagree, say which one wins and why.
+3. Small steps. Raise good borrowers whose receipts grow and whose line swings with trade. Trim the
+   unused part early on warning signs. A harsh step (below drawn AND >3% under the old limit) only with
+   harsh_ok=true, two records showing failure AND code_risk_band red (code softens it otherwise):
+   it can push out a customer and its chain. The 25% move limit is a ceiling, not a target.
+4. No zombie lending: never raise a limit so a failing borrower can pay its interest.
+5. Ask for security early, while a borrower is still trading, when exposure is large or signs start.
+6. When one borrower weakens, look at who on the desk it buys from, sells to or shares owners with.
+7. Outlook = chance (percent) the borrower stops trading before the valuation. Start at the base rate
+   for its business, move it with evidence, keep it calibrated (Brier score), 2..95.
+8. Stay inside the desk's funds and the central bank limit; code checks every move and will cut it.
+9. Each borrower carries code_risk_band (red/amber/green) computed from its statement and visit. Code will
+   refuse any raise on a red borrower. If you disagree with the band, say which record outweighs it.
+10. Every reason and evidence line cites numbers from the records (receipts, drawn, utilization, weeks).
+Return one JSON object only:
+{"decisions": [{"borrower": "<id>", "limit": <thousand birr>, "reason": "<one or two sentences>",
+   "evidence": ["<record: what it shows>", "..."], "harsh_ok": false, "security": false,
+   "security_reason": "<if security>", "outlook_pct": <int>, "note": "<what to remember about it, <=160 chars>"}],
+ "desk_note": "<what to remember about the whole desk, <=200 chars>"}
+Give a decision for EVERY borrower (keep the old limit when no change is needed)."""

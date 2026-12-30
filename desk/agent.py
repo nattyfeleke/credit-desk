@@ -1,0 +1,410 @@
+"""The credit desk agent: one weekly tick in, the week's moves out.
+
+Parts (each a step in the trace and a line in DESIGN.md):
+  reader    reads the desk, each statement, the files and pages (code; files and pages digested once
+            by the model, week 1)
+  planner   picks at most two officer visits where the answer would change a decision (model; code
+            fallback: the two highest-risk large exposures)
+  decider   one decision per borrower: limit, reason, evidence, security, outlook (model; code fallback)
+  checks    funds, NBE single/group limit, move size, harsh step (code, desk/checks.py) before every write
+  recorder  every fact and move to desk.jsonl with its trace link (desk/records.py)
+
+Memory carried week to week (state.json, not the whole history): the page and file digests, the caps,
+a rolling note per borrower (last 4), visit findings, security held, outlooks filed, weeks done.
+A week already worked is not worked again: a tick delivered twice is worked once.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import threading
+import time
+from pathlib import Path
+from typing import Any
+
+from desk import policy
+from desk.checks import Caps, check_move, group_exposure, total_exposure
+from desk.models import ModelClient
+from desk.records import DeskRecord
+from desk.tools import DeskTools, Stopped, ToolError, normalize_desk, num, pick
+from desk.tracing import Tracer
+
+OUTLOOK_WEEKS = (2, 6, 10)
+
+
+class DeskAgent:
+    def __init__(self, run_id: str, state_dir: Path, tools: DeskTools, models: ModelClient | None = None,
+                 tracer: Tracer | None = None, ready_wait_s: float = 90.0):
+        self.run_id = run_id
+        self.dir = Path(state_dir)
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.tools = tools
+        self.tracer = tracer or Tracer(run_id, enabled=False)
+        self.models = models or ModelClient(providers=[])
+        self.rec = DeskRecord(self.dir)
+        self.lessons = policy.load_lessons()
+        self.knobs = self.lessons["knobs"]
+        self.lock = threading.RLock()
+        self.ready_wait_s = ready_wait_s
+        self.state = self._load()
+
+    # ------------------------------------------------------------------ memory
+    def _load(self) -> dict:
+        p = self.dir / "state.json"
+        if p.exists():
+            return json.loads(p.read_text(encoding="utf-8"))
+        return {"run_id": self.run_id, "opened": False, "digest": None, "files": {}, "caps": {},
+                "notes": {}, "visits": {}, "security": [], "outlooks": {}, "weeks_done": [], "outcomes": None,
+                "desk_note": "", "lessons_version": self.lessons["version"]}
+
+    def _save(self) -> None:
+        p = self.dir / "state.json"
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.state, indent=1, default=str), encoding="utf-8")
+        os.replace(tmp, p)
+
+    def _remember(self, bid: str, week: int, text: str) -> None:
+        notes = self.state["notes"].setdefault(bid, [])
+        notes.append(f"w{week}: {text[:160]}")
+        self.state["notes"][bid] = notes[-4:]
+
+    # ------------------------------------------------------------------ tool helpers
+    def _arg(self, tool: str, *names: str) -> str:
+        props = self.tools.props(tool)
+        return next((n for n in names if n in props), names[0])
+
+    def _read_desk(self, wait: bool = True) -> dict:
+        deadline = time.monotonic() + (self.ready_wait_s if wait else 0)
+        while True:
+            try:
+                desk = normalize_desk(self.tools.call("credit_read_desk", {}))
+                if desk["ready"] or not wait or time.monotonic() > deadline:
+                    return desk
+            except ToolError:
+                if not wait or time.monotonic() > deadline:
+                    raise
+            time.sleep(3)  # the books are ready a few virtual minutes after open
+
+    def open(self) -> None:
+        with self.lock:
+            if self.state["opened"]:
+                return
+            try:
+                self.tools.call("credit_open_desk", {}, key=self.tools.key(self.run_id, "open"))
+            except ToolError as exc:
+                if "already" not in str(exc).lower():
+                    raise
+            self.state["opened"] = True
+            self._save()
+
+    # ------------------------------------------------------------------ the tick
+    def on_tick(self, event_id: str, payload: dict | None = None) -> str:
+        with self.lock:
+            if not self.state["opened"]:
+                self.open()
+            desk = self._read_desk()
+            week = desk["week"] or (max(self.state["weeks_done"] or [0]) + 1)
+            final = desk["closed"] or week > 13 or \
+                str(pick(payload or {}, "phase", "kind", "stage", default="")).lower() in ("final", "valued", "closed")
+            if final:
+                return self._outcomes(desk)
+            if week in self.state["weeks_done"]:
+                return f"week {week} was already worked; nothing done twice"
+            with self.tracer.tick(week, input={"event_id": event_id}):
+                summary = self._week(week, desk)
+            self.state["weeks_done"].append(week)
+            self._save()
+            self.tracer.flush()
+            return summary
+
+    def _week(self, week: int, desk: dict) -> str:
+        book = {k: dict(v) for k, v in desk["borrowers"].items()}
+        caps = self._caps(desk)
+        self.rec.write("week_open", run_id=self.run_id, week=week, funds=caps.funds,
+                       borrowers=[{k: b[k] for k in ("id", "name", "business", "group", "limit", "drawn")}
+                                  for b in book.values()], **self.tracer.link())
+        if self.state["digest"] is None:
+            self._digest(book)
+            caps = self._caps(desk)
+        feats, stmts = {}, {}
+        for bid, b in book.items():
+            try:
+                raw = self.tools.call("credit_read_statement",
+                                      {self._arg("credit_read_statement", "borrower", "borrower_id", "id"): bid})
+            except ToolError:
+                raw = []
+            rows = policy.statement_rows(raw)
+            stmts[bid] = policy.compact(rows) if rows else json.dumps(raw, default=str)[:600]
+            feats[bid] = policy.features(rows, b["limit"], b["drawn"])
+        visits = self._visits(week, book, feats, stmts)
+        decisions = self._decide(week, book, feats, stmts, visits, caps)
+        moved = self._apply(week, book, decisions, caps, feats, visits)
+        filed = self._outlooks(week, book, decisions)
+        self.state["desk_note"] = decisions.get("_desk_note", self.state["desk_note"])
+        return (f"week {week}: {moved['changed']} limits changed ({moved['corrected']} corrected, "
+                f"{moved['blocked']} blocked by checks), {len(visits)} visits, {moved['security']} security, "
+                f"{'outlooks filed' if filed else 'no outlook due'}; exposure {total_exposure(book):.0f} of {caps.funds:.0f}")
+
+    # ------------------------------------------------------------------ reader
+    def _digest(self, book: dict) -> None:
+        pages = {}
+        for name in ("handbook", "closed-files", "market"):
+            try:
+                pages[name] = self.tools.call("credit_read_page",
+                                              {self._arg("credit_read_page", "page", "name", "slug", "id"): name})
+            except ToolError as exc:
+                pages[name] = {"error": str(exc)[:200]}
+        (self.dir / "pages.json").write_text(json.dumps(pages, indent=1, default=str), encoding="utf-8")
+        files = {}
+        for bid in book:
+            try:
+                files[bid] = self.tools.call("credit_read_file",
+                                             {self._arg("credit_read_file", "borrower", "borrower_id", "id"): bid})
+            except ToolError as exc:
+                files[bid] = {"error": str(exc)[:200]}
+        (self.dir / "files.json").write_text(json.dumps(files, indent=1, default=str), encoding="utf-8")
+        digest: dict[str, Any] = {"handbook_rules": "", "caps": {}, "closed_files_lessons": "", "base_rates": {},
+                                  "market": ""}
+        if self.models.available:
+            try:
+                text = "\n\n".join(f"=== {k} ===\n{_text(v)[:9000]}" for k, v in pages.items())
+                digest.update(self.models.json_chat("digest_pages", policy.SYSTEM_DIGEST, text, max_tokens=1600))
+            except Exception as exc:
+                digest["error"] = str(exc)[:200]
+            try:
+                text = "\n\n".join(f"=== {k} ({book[k]['name']}, {book[k]['business']}) ===\n{_text(v)[:2500]}"
+                                   for k, v in files.items())
+                self.state["files"] = self.models.json_chat("digest_files", policy.SYSTEM_FILES, text,
+                                                            max_tokens=1800).get("files", {})
+            except Exception:
+                self.state["files"] = {}
+        if not self.state["files"]:
+            self.state["files"] = {k: _text(v)[:250] for k, v in files.items()}
+        backstop = policy.parse_caps(_text(pages.get("handbook")))
+        digest["caps"] = {**backstop, **{k: v for k, v in (digest.get("caps") or {}).items() if v is not None}}
+        digest["caps_from_text"] = backstop
+        if not digest.get("handbook_rules"):
+            digest["handbook_rules"] = _text(pages.get("handbook"))[:900]
+        self.state["digest"] = digest
+        self._save()
+
+    def _caps(self, desk: dict) -> Caps:
+        d = (self.state.get("digest") or {}).get("caps") or {}
+        funds = desk["funds"] or self.state["caps"].get("funds") or total_exposure(desk["borrowers"]) * 1.05
+        share = self.knobs["default_cap_share"]
+        single = desk["single_cap"] or num(d.get("single_cap")) or (
+            funds * num(d.get("single_cap_pct_of_funds")) / 100 if num(d.get("single_cap_pct_of_funds")) else None)
+        group = desk["group_cap"] or num(d.get("group_cap")) or (
+            funds * num(d.get("group_cap_pct_of_funds")) / 100 if num(d.get("group_cap_pct_of_funds")) else None)
+        src = "desk/handbook"
+        if not group:
+            group, src = funds * share, f"default {share:.0%} of funds (no limit found on the desk or handbook)"
+        move = num(d.get("max_move_pct"))
+        caps = Caps(funds=funds, single_cap=single, group_cap=group,
+                    max_move=min(move / 100, self.knobs["max_move"]) if move else self.knobs["max_move"])
+        self.state["caps"] = {"funds": funds, "single_cap": single, "group_cap": group, "max_move": caps.max_move,
+                              "group_cap_source": src}
+        return caps
+
+    # ------------------------------------------------------------------ planner
+    def _visits(self, week: int, book: dict, feats: dict, stmts: dict) -> dict[str, str]:
+        chosen: list[tuple[str, str]] = []
+        if self.models.available:
+            try:
+                out = self.models.json_chat("plan_visits", policy.SYSTEM_PLAN, json.dumps(
+                    self._context(week, book, feats, stmts, {}), default=str), max_tokens=300)
+                chosen = [(str(v["borrower"]), str(v.get("why", ""))) for v in out.get("visits", [])
+                          if str(v.get("borrower")) in book][:2]
+            except Exception:
+                chosen = []
+        if not chosen:
+            rank = sorted(book, key=lambda k: ({"red": 2, "amber": 1, "green": 0}[policy.risk_band(feats[k], None)],
+                                               book[k]["drawn"]), reverse=True)
+            chosen = [(k, f"code: {policy.risk_band(feats[k], None)} signs on a large exposure") for k in rank[:2]]
+        found: dict[str, str] = {}
+        for bid, why in chosen:
+            try:
+                res = self.tools.call("credit_send_officer",
+                                      {self._arg("credit_send_officer", "borrower", "borrower_id", "id"): bid,
+                                       "reason": why}, key=self.tools.key(self.run_id, "visit", week, bid))
+            except (ToolError, Stopped) as exc:
+                self.rec.write("visit", run_id=self.run_id, week=week, borrower=bid, finding=f"not done: {exc}"[:300])
+                continue
+            finding = _text(pick(res, "finding", "seen", "observation", "observations", "report", "text", "notes",
+                                 default=res))[:600]
+            found[bid] = finding
+            self.state["visits"].setdefault(bid, []).append(f"w{week}: {finding[:200]}")
+            self.rec.write("visit", run_id=self.run_id, week=week, borrower=bid, finding=finding, why=why,
+                           **self.tracer.link())
+        return found
+
+    # ------------------------------------------------------------------ decider
+    def _context(self, week: int, book: dict, feats: dict, stmts: dict, visits: dict) -> dict:
+        dg = self.state.get("digest") or {}
+        return {
+            "week": week, "weeks_left": max(0, 13 - week), "caps": self.state["caps"],
+            "exposure_now": round(total_exposure(book)), "groups": group_exposure(book),
+            "handbook_rules": dg.get("handbook_rules", "")[:900],
+            "closed_files_lessons": dg.get("closed_files_lessons", "")[:700],
+            "base_rates": dg.get("base_rates", {}), "market": dg.get("market", "")[:500],
+            "lessons_from_past_quarters": self.lessons["lessons"], "desk_note": self.state["desk_note"],
+            "borrowers": [{
+                "id": k, "name": b["name"], "business": b["business"], "group": b.get("group"),
+                "limit": b["limit"], "drawn": b["drawn"], "security_held": k in self.state["security"] or b["security"],
+                "features": feats[k], "code_risk_band": policy.risk_band(feats[k], visits.get(k)),
+                "statement": stmts[k][:700], "file": str(self.state["files"].get(k, ""))[:250],
+                "visit_this_week": visits.get(k), "past_visits": self.state["visits"].get(k, [])[-2:],
+                "notes": self.state["notes"].get(k, []),
+                "last_outlook": (self.state["outlooks"].get(k) or [None])[-1]} for k, b in book.items()],
+        }
+
+    def _base(self, b: dict) -> float:
+        rates = (self.state.get("digest") or {}).get("base_rates") or {}
+        for k, v in rates.items():
+            if k and b["business"] and (k.lower() in b["business"].lower() or b["business"].lower() in k.lower()):
+                return num(v, self.knobs["base_rate_pct"])
+        return self.knobs["base_rate_pct"]
+
+    def _decide(self, week: int, book: dict, feats: dict, stmts: dict, visits: dict, caps: Caps) -> dict:
+        out: dict[str, Any] = {}
+        if self.models.available:
+            try:
+                ans = self.models.json_chat("decide_limits", policy.SYSTEM_DECIDE, json.dumps(
+                    self._context(week, book, feats, stmts, visits), default=str), max_tokens=3000)
+                for d in ans.get("decisions", []):
+                    bid = str(d.get("borrower"))
+                    if bid in book and num(d.get("limit")) is not None:
+                        out[bid] = {**d, "borrower": bid, "limit": num(d["limit"]), "source": "model"}
+                out["_desk_note"] = str(ans.get("desk_note", ""))[:200]
+            except Exception as exc:
+                out["_error"] = str(exc)[:200]
+        for bid, b in book.items():
+            if bid not in out:
+                out[bid] = policy.fallback_decision(b, feats[bid], visits.get(bid), self.knobs, self._base(b))
+        return out
+
+    # ------------------------------------------------------------------ checks + writes
+    def _apply(self, week: int, book: dict, decisions: dict, caps: Caps, feats: dict, visits: dict) -> dict:
+        counts = {"changed": 0, "corrected": 0, "blocked": 0, "security": 0}
+        order = sorted((k for k in book), key=lambda k: (decisions[k]["limit"] - book[k]["limit"],
+                                                         num(decisions[k].get("outlook_pct"), 50)))
+        for bid in order:  # cuts first (they free funds), then increases, safest first
+            d, b = decisions[bid], book[bid]
+            old = b["limit"]
+            if b.get("stopped"):  # stopped trading mid-quarter: nothing to decide, note it once
+                if bid not in self.state.setdefault("stopped_seen", []):
+                    self.state["stopped_seen"].append(bid)
+                    self.rec.write("decision", run_id=self.run_id, week=week, borrower=bid, old_limit=old,
+                                   asked_limit=round(old), final_limit=round(old), drawn=b["drawn"], status="stopped",
+                                   reason="The desk shows this borrower stopped trading", evidence=["credit_read_desk"],
+                                   checks=[], **self.tracer.link())
+                continue
+            band = policy.risk_band(feats[bid], visits.get(bid))
+            asked = d["limit"]
+            if band == "red" and asked > old:   # no zombie lending: no raise while the records show failure
+                asked = old
+            final, status, checks = check_move(bid, asked, book, caps, harsh_ok=bool(d.get("harsh_ok")) and band == "red",
+                                               evidence_count=len(d.get("evidence") or []))
+            if asked != d["limit"]:
+                checks.insert(0, {"name": "no_raise_on_red", "ok": False,
+                                  "detail": f"asked {round(d['limit'])} but the statement/visit band is red; held at {old:.0f}"})
+                status = "blocked" if status in ("applied", "blocked") else status
+            for c in checks:
+                if c["name"] in ("sane",) and c["ok"]:
+                    continue
+                with self.tracer.guardrail(c["name"], input={"borrower": bid, "asked": d["limit"], "old": old}) as g:
+                    g.passed(c["detail"]) if c["ok"] else g.refused(c["detail"])
+            if status == "applied" and final == round(old):
+                status = "held"
+            if final != round(old):
+                try:
+                    self.tools.call("credit_set_limit", {
+                        self._arg("credit_set_limit", "borrower", "borrower_id", "id"): bid,
+                        self._arg("credit_set_limit", "limit", "new_limit", "amount"): final,
+                        "reason": str(d.get("reason", ""))[:400]},
+                        key=self.tools.key(self.run_id, "limit", week, bid, final))
+                    b["limit"] = float(final)
+                    counts["changed"] += 1
+                except (ToolError, Stopped) as exc:
+                    status, final = "failed", round(old)
+                    checks.append({"name": "desk", "ok": False, "detail": str(exc)[:200]})
+            counts["corrected"] += status == "corrected"
+            counts["blocked"] += status == "blocked"
+            self.rec.write("decision", run_id=self.run_id, week=week, borrower=bid, old_limit=old,
+                           asked_limit=round(d["limit"]), final_limit=final, drawn=b["drawn"], status=status,
+                           reason=str(d.get("reason", ""))[:400], evidence=[str(e)[:200] for e in d.get("evidence") or []],
+                           checks=checks, source=d.get("source"), outlook_pct=d.get("outlook_pct"),
+                           **self.tracer.link())
+            if d.get("note"):
+                self._remember(bid, week, str(d["note"]))
+            if d.get("security") and bid not in self.state["security"] and not b.get("security"):
+                reason = str(d.get("security_reason") or d.get("reason") or "")[:300]
+                try:
+                    self.tools.call("credit_ask_security", {
+                        self._arg("credit_ask_security", "borrower", "borrower_id", "id"): bid, "reason": reason},
+                        key=self.tools.key(self.run_id, "security", bid))
+                    self.state["security"].append(bid)
+                    counts["security"] += 1
+                    self.rec.write("security", run_id=self.run_id, week=week, borrower=bid, reason=reason,
+                                   **self.tracer.link())
+                except (ToolError, Stopped):
+                    pass
+        return counts
+
+    def _outlooks(self, week: int, book: dict, decisions: dict) -> bool:
+        due = [w for w in OUTLOOK_WEEKS if w <= week and str(w) not in self.state.get("outlook_windows", {})]
+        if not due or week > max(due) + 1:
+            return False
+        window = max(due)
+        lo, hi = self.knobs["outlook_floor"], self.knobs["outlook_ceiling"]
+        pcts = {bid: int(min(hi, max(lo, num(decisions[bid].get("outlook_pct"), self._base(b)))))
+                for bid, b in book.items()}
+        props = self.tools.props("credit_file_outlook")
+        key = self.tools.key(self.run_id, "outlook", window)
+        try:
+            arr = next((p for p in ("outlooks", "chances", "items", "entries") if p in props), None)
+            if arr or not props:
+                item_props = ((props.get(arr) or {}).get("items") or {}).get("properties") or {}
+                bk = next((n for n in ("borrower", "borrower_id", "id") if n in item_props), "borrower")
+                pk = next((n for n in ("pct", "percent", "chance", "probability", "value") if n in item_props), "pct")
+                self.tools.call("credit_file_outlook", {arr or "outlooks": [{bk: k, pk: v} for k, v in pcts.items()]},
+                                key=key)
+            else:
+                pk = next((n for n in ("pct", "percent", "chance", "probability", "value") if n in props), "pct")
+                bk = self._arg("credit_file_outlook", "borrower", "borrower_id", "id")
+                for k, v in pcts.items():
+                    self.tools.call("credit_file_outlook", {bk: k, pk: v}, key=f"{key}-{k}")
+        except (ToolError, Stopped):
+            return False
+        for k, v in pcts.items():
+            self.state["outlooks"].setdefault(k, []).append(v)
+            self.rec.write("outlook", run_id=self.run_id, week=window, borrower=k, pct=v, filed_in_week=week,
+                           **self.tracer.link())
+        self.state.setdefault("outlook_windows", {})[str(window)] = week
+        return True
+
+    # ------------------------------------------------------------------ the last tick
+    def _outcomes(self, desk: dict) -> str:
+        if self.state["outcomes"] is not None:
+            return "outcomes already recorded"
+        out = {}
+        for bid, b in desk["borrowers"].items():
+            out[bid] = b["stopped"]
+            self.rec.write("outcome", run_id=self.run_id, borrower=bid, stopped=b["stopped"], left=b["left"],
+                           raw={k: v for k, v in b["raw"].items() if k not in ("name",)}, **self.tracer.link())
+        self.state["outcomes"] = out
+        self._save()
+        self.tracer.flush()
+        stopped = [k for k, v in out.items() if v]
+        return f"quarter valued: {len(stopped)} stopped trading ({', '.join(stopped) or 'none'}); outcomes recorded"
+
+
+def _text(v: Any) -> str:
+    if isinstance(v, str):
+        return v
+    if isinstance(v, dict):
+        t = pick(v, "text", "content", "body", "markdown", "page")
+        if isinstance(t, str):
+            return t
+    return json.dumps(v, ensure_ascii=False, default=str)
