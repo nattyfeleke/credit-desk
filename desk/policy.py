@@ -121,13 +121,18 @@ GOOD_WORDS = re.compile(r"match|healthy|busy|full|steady|growing|on time|as stat
 
 
 def risk_band(f: dict, visit: str | None) -> str:
-    bad = (f.get("credit_falls_in_a_row", 0) >= 3 or (f.get("credits_change", 0) <= -0.15)
-           or (f.get("weeks_pinned", 0) >= 3 and f.get("drawn_only_up")))
-    if visit and BAD_WORDS.search(visit) and not GOOD_WORDS.search(visit):
-        bad = True
-    if bad:
+    """red = the money shows failure; a bad visit only confirms weak numbers (a visit word alone is amber).
+    Lesson from practice run 01a2ce4b: word-matched visits rated a steady coffee exporter red and the desk
+    cut it into failure."""
+    change, falls = f.get("credits_change", 0) or 0, f.get("credit_falls_in_a_row", 0) or 0
+    weak = falls >= 2 or change < -0.05 or (f.get("weeks_pinned", 0) >= 2 and f.get("drawn_only_up"))
+    bad_visit = bool(visit and BAD_WORDS.search(visit) and not GOOD_WORDS.search(visit))
+    red = ((falls >= 3 and change <= -0.08) or change <= -0.15
+           or (f.get("weeks_pinned", 0) >= 3 and f.get("drawn_only_up") and change < 0)
+           or (weak and bad_visit))
+    if red:
         return "red"
-    if f.get("weeks_pinned", 0) >= 2 or f.get("credits_change", 0) < -0.05 or f.get("drawn_only_up"):
+    if weak or bad_visit or (f.get("weeks_over_limit", 0) or 0) >= 1:
         return "amber"
     return "green"
 

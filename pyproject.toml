@@ -5,6 +5,7 @@ description = "Debre Selam Bank business credit desk agent (TRP2 Week 4)"
 requires-python = ">=3.12"
 dependencies = [
     "httpx>=0.29.0",
+    "langgraph>=1.3.6",
 ]
 
 [project.optional-dependencies]

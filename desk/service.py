@@ -102,7 +102,7 @@ def shape(node: Any, depth: int = 0) -> Any:
 
 
 class DeskService:
-    def __init__(self, base: Path, world_factory=None, models_factory=None, deliver_wait_s: float = 45.0):
+    def __init__(self, base: Path, world_factory=None, models_factory=None, deliver_wait_s: float = 50.0):
         self.base = Path(base)
         self.base.mkdir(parents=True, exist_ok=True)
         self.world_factory = world_factory or (lambda cfg: MCPClient(cfg["mcp_url"], cfg["operator_token"]))

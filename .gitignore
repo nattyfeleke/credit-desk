@@ -8,3 +8,4 @@ __pycache__/
 .pytest_cache/
 # the interim world and its sealed scenarios stay private
 interim/
+BUILD

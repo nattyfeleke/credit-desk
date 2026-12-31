@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import threading
 from typing import Any
 
 import httpx
@@ -25,10 +26,12 @@ class MCPError(Exception):
 class MCPClient:
     def __init__(self, url: str, token: str, timeout: float = 40.0, client: httpx.Client | None = None):
         self.url, self._token = url, token
+        self._timeout = timeout
         self.http = client or httpx.Client(timeout=timeout)
         self.session_id: str | None = None
         self._ids = itertools.count(1)
         self._ready = False
+        self._lock = threading.RLock()  # one request at a time: the world binds a token to one MCP session
 
     def _headers(self) -> dict:
         h = {"Authorization": f"Bearer {self._token}", "Content-Type": "application/json",
@@ -79,14 +82,34 @@ class MCPClient:
         self._ready = True
 
     def list_tools(self) -> list[dict]:
-        self.initialize()
-        return (self._rpc("tools/list", {}) or {}).get("tools", [])
+        with self._lock:
+            self.initialize()
+            return (self._rpc("tools/list", {}) or {}).get("tools", [])
+
+    def _reset(self) -> None:
+        """A fresh MCP session on a fresh HTTP client: a refused token stayed refused on the old connection
+        (practice runs 01a2ce4b, 01a2ce74) and worked at once from a new client."""
+        self.session_id, self._ready = None, False
+        try:
+            self.http.close()
+        except Exception:
+            pass
+        self.http = httpx.Client(timeout=self._timeout)
 
     def call(self, name: str, arguments: dict, timeout: float | None = None) -> Any:
-        """Call a tool and return its data. Sim Hours tools answer {ok, data, error}; others plain content."""
+        """Call a tool and return its data. Sim Hours tools answer {ok, data, error}; others plain content.
+        A refused token is retried once on a fresh MCP session (a stale or raced session id)."""
         try:
-            self.initialize()
-            res = self._rpc("tools/call", {"name": name, "arguments": arguments}, timeout) or {}
+            with self._lock:
+                try:
+                    self.initialize()
+                    res = self._rpc("tools/call", {"name": name, "arguments": arguments}, timeout) or {}
+                except MCPError as exc:
+                    if exc.code != "unauthenticated":
+                        raise
+                    self._reset()
+                    self.initialize()
+                    res = self._rpc("tools/call", {"name": name, "arguments": arguments}, timeout) or {}
         except httpx.HTTPError as exc:  # a timeout or a dropped connection is an answer too: "no answer"
             raise MCPError("network", f"{type(exc).__name__}: {exc}"[:200]) from exc
         body = res.get("structuredContent")

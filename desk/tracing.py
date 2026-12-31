@@ -61,6 +61,10 @@ def redact(data: Any, **_: Any) -> Any:
 
 
 def git_commit() -> str:
+    """The commit that is playing: git when there is a checkout, else the BUILD file scripts/deploy.sh writes."""
+    build = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "BUILD")
+    if os.path.exists(build):
+        return open(build, encoding="utf-8").read().strip().split()[0] or "unknown"
     try:
         out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
                              text=True, timeout=5, cwd=os.path.dirname(os.path.abspath(__file__)))
@@ -180,6 +184,11 @@ class Tracer:
     def tick(self, week: int, **kw: Any):
         """One span per incoming event (a weekly tick)."""
         return self._obs("span", f"tick week {week}", metadata={"week": str(week)}, **kw)
+
+    def node(self, name: str, **kw: Any):
+        """One span per LangGraph node (an agent of the crew, or a code step)."""
+        return self._obs("agent" if name in ("analyst", "workout", "reviewer", "plan_visits") else "span",
+                         f"node {name}", **kw)
 
     def tool(self, name: str, input: Any = None, capture_input: bool = True):
         """A desk tool call. Pass capture_input=False for whole statements."""

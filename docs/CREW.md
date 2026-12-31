@@ -2,7 +2,7 @@
 
 The desk runs as four roles, set up the way a bank's credit department separates duties. The rule
 behind it is the "four eyes" principle: whoever proposes a limit never approves it alone.
-Code: `desk/crew.py`, wired into `DeskAgent._crew` in `desk/agent.py`.
+Code: `desk/crew.py`; each role is a node of the LangGraph weekly flow in `desk/graph.py` (methods `node_*` in `desk/agent.py`).
 
 | Role | In a bank | Does | Sees | Model |
 |---|---|---|---|---|

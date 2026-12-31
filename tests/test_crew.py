@@ -103,3 +103,52 @@ def test_a_cut_below_drawn_keeps_harsh_ok_only_with_two_signatures():
     hold = {"limit": 5600, "harsh_ok": False, "source": "workout"}
     out = crew.apply_review(5600, hold, {"verdict": "amend", "limit": 3000, "harsh_ok": False, "why": "x"}, 5600)
     assert out["harsh_ok"] is False                                   # one signature only: the checks soften it
+
+
+def test_keep_fed_feed_need_and_free_funds(tmp_path):
+    from desk.checks import Caps
+    from desk.policy import risk_band
+    d = FakeDesk()
+    a = DeskAgent("k", tmp_path, DeskTools(d, tmp_path), ready_wait_s=0)
+    steady = {"util": 0.9, "credits_change": 0.0, "credit_falls_in_a_row": 0, "swing": 0.1}
+    book = {"G": {"limit": 5000, "drawn": 4500, "group": None},          # healthy, asked to be cut hard
+            "N": {"limit": 4000, "drawn": 4000, "group": None},          # healthy, suppliers waiting
+            "S": {"limit": 6000, "drawn": 1500, "group": None}}          # low use: slack to free
+    feats = {"G": dict(steady), "N": {**steady, "suppliers_waiting": 400, "weeks_over_limit": 1},
+             "S": {**steady, "util": 0.25}}
+    dec = {"G": {"limit": 3000}, "N": {"limit": 4000}, "S": {"limit": 6000}}
+    rows = a._keep_fed(book, dec, Caps(funds=15_000), feats, {})
+    assert dec["G"]["limit"] == 4950 and rows["G"][0]["name"] == "keep_fed"      # need 4500*1.1: only room cut
+    assert dec["N"]["limit"] == 4840 and rows["N"][0]["name"] == "feed_need"     # (4000 + 400) * 1.1
+    assert dec["S"]["limit"] < 6000 and rows["S"][0]["name"] == "free_funds"     # trimmed to make room
+    assert risk_band(steady, "late payer seen at the gate") == "amber"           # a visit word alone is not red
+
+
+def test_no_security_for_a_borrower_not_rated_red(tmp_path):
+    class SecurityForAll(ScriptModel):
+        def json_chat(self, name, system, user, max_tokens=0):
+            out = super().json_chat(name, system, user, max_tokens)
+            for x in out.get("decisions", []):
+                x["security"] = True
+            return out
+    d, decs = _run(tmp_path, SecurityForAll("approve"))
+    asked = {a["borrower"] for n, a in d.calls if n == "credit_ask_security"}
+    recs = [r for r in DeskRecord(tmp_path).read() if r["type"] == "security"]
+    assert any(r.get("deferred") and "not red" in r["reason"] for r in recs)
+    assert asked <= {r["borrower"] for r in recs if not r.get("deferred")}
+
+
+def test_the_week_runs_as_a_langgraph_with_a_workout_branch(tmp_path):
+    from desk import graph
+    m = ScriptModel("approve")
+    d = FakeDesk()
+    a = DeskAgent("g", tmp_path, DeskTools(d, tmp_path), models=m, ready_wait_s=0)
+    g = graph.build(a).get_graph()
+    nodes = set(g.nodes)
+    assert set(graph.NODES) <= nodes
+    edges = {(e.source, e.target) for e in g.edges}
+    assert ("analyst", "workout") in edges and ("analyst", "reviewer") in edges and ("workout", "reviewer") in edges
+    assert a.route_after_analyst({"bands": {"A": "green"}}) == "reviewer"
+    assert a.route_after_analyst({"bands": {"A": "red"}}) == "workout"
+    a.open(); a.on_tick("w1", {})
+    assert "review_limits" in m.seen                                   # the graph reached the reviewer node

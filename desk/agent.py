@@ -27,7 +27,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from desk import crew, policy
+from desk import crew, graph, policy
 from desk.checks import Caps, check_move, group_exposure, total_exposure
 from desk.models import ModelClient
 from desk.records import DeskRecord, is_harsh
@@ -52,6 +52,7 @@ class DeskAgent:
         self.lock = threading.RLock()
         self.ready_wait_s = ready_wait_s
         self.state = self._load()
+        self._graph = None
 
     # ------------------------------------------------------------------ memory
     def _load(self) -> dict:
@@ -123,14 +124,29 @@ class DeskAgent:
             return summary
 
     def _week(self, week: int, desk: dict) -> str:
+        """One week = one run of the LangGraph flow (desk/graph.py)."""
+        if self._graph is None:
+            self._graph = graph.build(self)
+        out = self._graph.invoke({"week": week, "desk": desk})
+        return out["summary"]
+
+    # ------------------------------------------------------------------ graph nodes
+    def node_open_week(self, s: dict) -> dict:
+        week, desk = s["week"], s["desk"]
         book = {k: dict(v) for k, v in desk["borrowers"].items()}
         caps = self._caps(desk)
         self.rec.write("week_open", run_id=self.run_id, week=week, funds=caps.funds,
-                       borrowers=[{k: b[k] for k in ("id", "name", "business", "group", "limit", "drawn")}
-                                  for b in book.values()], **self.tracer.link())
+                       borrowers=[{**{k: b[k] for k in ("id", "name", "business", "group", "limit", "drawn")},
+                                   **{k: (b.get("raw") or {}).get(k) for k in ("status", "weeks_over_limit",
+                                                                              "suppliers_waiting", "security")}}
+                                  for b in book.values()], unallocated=desk.get("unallocated"), **self.tracer.link())
         if self.state["digest"] is None:
             self._digest(book)
             caps = self._caps(desk)
+        return {"book": book, "caps": caps}
+
+    def node_read_statements(self, s: dict) -> dict:
+        week, book = s["week"], s["book"]
         feats, stmts = {}, {}
         for bid, b in book.items():
             self.state.setdefault("drawn_hist", {}).setdefault(bid, {})[str(week)] = b["drawn"]
@@ -140,22 +156,69 @@ class DeskAgent:
             for r in rows:
                 if r.get("drawn") is None and str(int(r["week"])) in dh:
                     r["drawn"] = dh[str(int(r["week"]))]
-            raw = rows
-            stmts[bid] = policy.compact(rows) if rows else json.dumps(raw, default=str)[:600]
+            stmts[bid] = policy.compact(rows) if rows else "[]"
             feats[bid] = policy.features(rows, b["limit"], b["drawn"])
             for k in ("weeks_over_limit", "suppliers_waiting"):
                 if num(raw_b.get(k)) is not None:
                     feats[bid][k] = num(raw_b.get(k))
-        visits = self._visits(week, book, feats, stmts)
-        decisions = self._decide(week, book, feats, stmts, visits, caps)
-        if crew.enabled():
-            decisions = self._crew(week, book, feats, stmts, visits, decisions)
-        moved = self._apply(week, book, decisions, caps, feats, visits)
-        filed = self._outlooks(week, book, decisions)
-        self.state["desk_note"] = decisions.get("_desk_note", self.state["desk_note"])
-        return (f"week {week}: {moved['changed']} limits changed ({moved['corrected']} corrected, "
-                f"{moved['blocked']} blocked by checks), {len(visits)} visits, {moved['security']} security, "
-                f"{'outlooks filed' if filed else 'no outlook due'}; exposure {total_exposure(book):.0f} of {caps.funds:.0f}")
+        return {"feats": feats, "stmts": stmts}
+
+    def node_plan_visits(self, s: dict) -> dict:
+        return {"visits": self._visits(s["week"], s["book"], s["feats"], s["stmts"])}
+
+    def node_analyst(self, s: dict) -> dict:
+        decisions = self._decide(s["week"], s["book"], s["feats"], s["stmts"], s["visits"], s["caps"])
+        live = [k for k in s["book"] if not s["book"][k].get("stopped")]
+        bands = {k: policy.risk_band(s["feats"][k], s["visits"].get(k)) for k in live}
+        return {"decisions": decisions, "bands": bands}
+
+    def route_after_analyst(self, s: dict) -> str:
+        if not crew.enabled():
+            return "apply_checks"
+        return "workout" if any(b == "red" for b in s["bands"].values()) else "reviewer"
+
+    def _common(self, week: int, book: dict) -> dict:
+        dg = self.state.get("digest") or {}
+        return {"week": week, "weeks_left": max(0, 13 - week), "caps": self.state["caps"],
+                "groups": group_exposure(book), "base_rates": dg.get("base_rates", {}),
+                "closed_files_lessons": dg.get("closed_files_lessons", "")[:400]}
+
+    def node_workout(self, s: dict) -> dict:
+        """Workout takes over the borrowers the code rates red."""
+        book, feats, stmts, visits, decisions = s["book"], s["feats"], s["stmts"], s["visits"], s["decisions"]
+        red = [self._bctx(k, book[k], feats, stmts, visits) for k, band in s["bands"].items() if band == "red"]
+        decisions.update(crew.workout(self.models, self._common(s["week"], book), red))
+        return {"decisions": decisions}
+
+    def node_reviewer(self, s: dict) -> dict:
+        """The independent reviewer checks every change and every red borrower (numbers, not reasons)."""
+        book, feats, stmts, visits, decisions = s["book"], s["feats"], s["stmts"], s["visits"], s["decisions"]
+        items = []
+        for k, band in s["bands"].items():
+            d, old = decisions[k], book[k]["limit"]
+            if crew.needs_review(old, d, band):
+                items.append({**self._bctx(k, book[k], feats, stmts, visits), "proposal": {
+                    "limit": d["limit"], "change_pct": round((d["limit"] - old) / old * 100, 1) if old else None,
+                    "harsh_ok": bool(d.get("harsh_ok")), "security": bool(d.get("security")),
+                    "outlook_pct": d.get("outlook_pct"), "evidence": d.get("evidence") or []}})
+            else:
+                d["review_skipped"] = True
+        reviews = crew.review(self.models, self._common(s["week"], book), items)
+        for k in s["bands"]:
+            decisions[k] = crew.apply_review(book[k]["limit"], decisions[k], reviews.get(k), book[k]["drawn"])
+        return {"decisions": decisions}
+
+    def node_apply_checks(self, s: dict) -> dict:
+        return {"moved": self._apply(s["week"], s["book"], s["decisions"], s["caps"], s["feats"], s["visits"])}
+
+    def node_outlooks(self, s: dict) -> dict:
+        week, book, moved, caps = s["week"], s["book"], s["moved"], s["caps"]
+        filed = self._outlooks(week, book, s["decisions"])
+        self.state["desk_note"] = s["decisions"].get("_desk_note", self.state["desk_note"])
+        summary = (f"week {week}: {moved['changed']} limits changed ({moved['corrected']} corrected, "
+                   f"{moved['blocked']} blocked by checks), {len(s['visits'])} visits, {moved['security']} security, "
+                   f"{'outlooks filed' if filed else 'no outlook due'}; exposure {total_exposure(book):.0f} of {caps.funds:.0f}")
+        return {"filed": filed, "summary": summary}
 
     # ------------------------------------------------------------------ reader
     def _digest(self, book: dict) -> None:
@@ -199,6 +262,61 @@ class DeskAgent:
             digest["handbook_rules"] = _text(pages.get("handbook"))[:900]
         self.state["digest"] = digest
         self._save()
+
+    def _keep_fed(self, book: dict, decisions: dict, caps: Caps, feats: dict, visits: dict) -> dict[str, list]:
+        """Code rules from the handbook, applied to the crew's limits before the checks:
+          keep_fed   a borrower not rated red is never cut below what it needs (drawn plus suppliers waiting,
+                     plus 10%): a limit under its need sends it over the limit, and 5 weeks over stops it trading
+          feed_need  a borrower not rated red with suppliers waiting or weeks over its limit is raised to cover
+                     the need (the checks still hold funds, the central bank limit and the move size)
+          free_funds when the raises need more than the free funds, the unused room of low-use borrowers not
+                     rated red is trimmed (never below need), so the money goes where it is needed
+        Returns the check rows per borrower, for the decision record."""
+        rows: dict[str, list] = {}
+        need, bands = {}, {}
+        for bid, b in book.items():
+            if b.get("stopped") or bid not in decisions:
+                continue
+            f = feats.get(bid, {})
+            bands[bid] = policy.risk_band(f, visits.get(bid))
+            waiting = num(f.get("suppliers_waiting"), 0) or 0
+            need[bid] = math.ceil((b["drawn"] + waiting) * 1.10)
+        for bid, band in bands.items():
+            d, old = decisions[bid], book[bid]["limit"]
+            if band == "red":
+                continue
+            if d["limit"] < old and d["limit"] < need[bid]:
+                new = min(old, need[bid])
+                rows.setdefault(bid, []).append({"name": "keep_fed", "ok": False, "detail":
+                    f"asked {d['limit']:.0f} is under its need {need[bid]} (drawn {book[bid]['drawn']:.0f} + suppliers "
+                    f"waiting, +10%) and it is rated {band}; cut only the unused room, to {new:.0f}"})
+                d["limit"] = new
+            f = feats.get(bid, {})
+            if ((num(f.get("suppliers_waiting"), 0) or 0) > 0 or (num(f.get("weeks_over_limit"), 0) or 0) > 0) \
+                    and d["limit"] < need[bid]:
+                rows.setdefault(bid, []).append({"name": "feed_need", "ok": False, "detail":
+                    f"suppliers waiting {f.get('suppliers_waiting')} / weeks over limit {f.get('weeks_over_limit')} and "
+                    f"rated {band}: raised from {d['limit']:.0f} toward its need {need[bid]}"})
+                d["limit"] = float(need[bid])
+        free = caps.funds - total_exposure(book)
+        want = sum(max(0.0, decisions[k]["limit"] - book[k]["limit"]) for k in bands)
+        if want > free:
+            slack = sorted((k for k, band in bands.items() if band != "red"
+                            and book[k]["limit"] > 0 and book[k]["drawn"] / book[k]["limit"] < 0.75
+                            and decisions[k]["limit"] <= book[k]["limit"]),
+                           key=lambda k: book[k]["drawn"] / book[k]["limit"])
+            for k in slack:
+                if want <= free:
+                    break
+                floor = max(need[k], math.ceil(book[k]["drawn"] * 1.15))
+                if decisions[k]["limit"] > floor:
+                    gain = decisions[k]["limit"] - floor
+                    rows.setdefault(k, []).append({"name": "free_funds", "ok": False, "detail":
+                        f"raises need {want:.0f} but only {free:.0f} is free: unused room trimmed "
+                        f"{decisions[k]['limit']:.0f} -> {floor} (uses {book[k]['drawn'] / book[k]['limit']:.0%})"})
+                    decisions[k]["limit"] = float(floor)
+                    free += gain
+        return rows
 
     def _harsh_count(self, week: int) -> int:
         """Harsh steps (security asked, or a cut below drawn and >3% under the old limit) in the last 4 weeks.
@@ -313,30 +431,6 @@ class DeskAgent:
             "borrowers": [self._bctx(k, b, feats, stmts, visits) for k, b in book.items()],
         }
 
-    def _crew(self, week: int, book: dict, feats: dict, stmts: dict, visits: dict, decisions: dict) -> dict:
-        """Workout takes over red borrowers, then the independent reviewer checks every change and red."""
-        dg = self.state.get("digest") or {}
-        common = {"week": week, "weeks_left": max(0, 13 - week), "caps": self.state["caps"],
-                  "groups": group_exposure(book), "base_rates": dg.get("base_rates", {}),
-                  "closed_files_lessons": dg.get("closed_files_lessons", "")[:400]}
-        live = [k for k in book if not book[k].get("stopped")]
-        bands = {k: policy.risk_band(feats[k], visits.get(k)) for k in live}
-        red = [self._bctx(k, book[k], feats, stmts, visits) for k in live if bands[k] == "red"]
-        decisions.update(crew.workout(self.models, common, red))
-        items = []
-        for k in live:
-            d, old = decisions[k], book[k]["limit"]
-            if crew.needs_review(old, d, bands[k]):
-                items.append({**self._bctx(k, book[k], feats, stmts, visits), "proposal": {
-                    "limit": d["limit"], "change_pct": round((d["limit"] - old) / old * 100, 1) if old else None,
-                    "harsh_ok": bool(d.get("harsh_ok")), "security": bool(d.get("security")),
-                    "outlook_pct": d.get("outlook_pct"), "evidence": d.get("evidence") or []}})
-            else:
-                d["review_skipped"] = True
-        reviews = crew.review(self.models, common, items)
-        for k in live:
-            decisions[k] = crew.apply_review(book[k]["limit"], decisions[k], reviews.get(k), book[k]["drawn"])
-        return decisions
 
     def _base(self, b: dict) -> float:
         rates = (self.state.get("digest") or {}).get("base_rates") or {}
@@ -366,6 +460,7 @@ class DeskAgent:
     # ------------------------------------------------------------------ checks + writes
     def _apply(self, week: int, book: dict, decisions: dict, caps: Caps, feats: dict, visits: dict) -> dict:
         counts = {"changed": 0, "corrected": 0, "blocked": 0, "security": 0}
+        guards = self._keep_fed(book, decisions, caps, feats, visits)
         for bid in crew.portfolio_order(book, decisions):  # cuts first (they free funds), then raises, safest first
             d, b = decisions[bid], book[bid]
             old = b["limit"]
@@ -381,8 +476,10 @@ class DeskAgent:
             asked = d["limit"]
             if band == "red" and asked > old:   # no zombie lending: no raise while the records show failure
                 asked = old
+            pre = guards.get(bid, [])
             final, status, checks = check_move(bid, asked, book, caps, harsh_ok=bool(d.get("harsh_ok")) and band == "red",
                                                evidence_count=len(d.get("evidence") or []))
+            checks[0:0] = pre
             if asked != d["limit"]:
                 checks.insert(0, {"name": "no_raise_on_red", "ok": False,
                                   "detail": f"asked {round(d['limit'])} but the statement/visit band is red; held at {old:.0f}"})
@@ -427,7 +524,11 @@ class DeskAgent:
                            **self.tracer.link())
             if d.get("note"):
                 self._remember(bid, week, str(d["note"]))
-            if d.get("security") and bid not in self.state["security"] and not b.get("security") \
+            if d.get("security") and band != "red":  # a healthy borrower asked for security may leave the bank
+                self.rec.write("security", run_id=self.run_id, week=week, borrower=bid, deferred=True,
+                               reason=f"not asked: the records rate it {band}, not red; a borrower with a choice of "
+                                      f"bank may repay and leave when asked", **self.tracer.link())
+            elif d.get("security") and bid not in self.state["security"] and not b.get("security") \
                     and self._harsh_count(week) >= 2:
                 self.rec.write("security", run_id=self.run_id, week=week, borrower=bid, deferred=True,
                                reason="deferred: 2 harsh steps already in 4 weeks (security counts as one)",
