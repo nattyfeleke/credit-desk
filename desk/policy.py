@@ -32,7 +32,44 @@ def load_lessons() -> dict:
 
 
 # ------------------------------------------------------------------ statement features (code)
+def pipe_rows(data: Any) -> list[dict]:
+    """The desk's statement format: lines of week|in or out|counterparty|amount, summed per week."""
+    lines: list[str] = []
+    def collect(v: Any) -> None:
+        if isinstance(v, str):
+            lines.extend(x for x in v.splitlines() if "|" in x)
+        elif isinstance(v, list):
+            for x in v:
+                collect(x)
+        elif isinstance(v, dict):
+            for x in v.values():
+                if isinstance(x, (str, list, dict)):
+                    collect(x)
+    collect(data)
+    weeks: dict[float, dict] = {}
+    for line in lines:
+        parts = [x.strip() for x in line.split("|")]
+        if len(parts) < 4:
+            continue
+        w, kind, who, amt = num(parts[0]), parts[1].lower(), parts[2], num(parts[3].replace(",", ""))
+        if w is None or amt is None or kind not in ("in", "out"):
+            continue
+        row = weeks.setdefault(w, {"week": w, "in": 0.0, "out": 0.0, "drawn": None, "note": "", "parties": {}})
+        row[kind] += amt
+        row["parties"][who] = row["parties"].get(who, 0) + (amt if kind == "in" else -amt)
+    out = []
+    for w in sorted(weeks):
+        r = weeks.pop(w)
+        top = sorted(r.pop("parties").items(), key=lambda kv: -abs(kv[1]))[:3]
+        r["note"] = ", ".join(f"{k} {v:+.0f}" for k, v in top)[:80]
+        out.append(r)
+    return out
+
+
 def statement_rows(data: Any) -> list[dict]:
+    piped = pipe_rows(data)
+    if piped:
+        return piped
     rows = data if isinstance(data, list) else pick(data or {}, "weeks", "statement", "rows", "items", "lines",
                                                      "entries", default=[])
     out = []
@@ -181,4 +218,15 @@ Return one JSON object only:
    "evidence": ["<record: what it shows>", "..."], "harsh_ok": false, "security": false,
    "security_reason": "<if security>", "outlook_pct": <int>, "note": "<what to remember about it, <=160 chars>"}],
  "desk_note": "<what to remember about the whole desk, <=200 chars>"}
+Desk facts that override the rules above when they conflict:
+- A harsh step is asking for security OR a cut below drawn and >3% under the old limit. After 2 harsh steps
+  in 4 weeks each one trims the desk's funds 1.5% (caps.harsh_budget_left says how many are free). Spend
+  them on the borrowers most likely to stop trading; security pays only if registered 2+ weeks before.
+- features.weeks_over_limit: after 5 weeks running over its limit a borrower stops trading. A limit below
+  what a borrower needs pushes it over: never cut a trading borrower that is already over or near its limit
+  unless it is failing. features.suppliers_waiting > 0 means it already needs more than its limit.
+- Coffee and crude oil are bought in whole lots; a lot that doesn't fit under the limit is skipped and the
+  borrower's worth can fall to a third. Give those borrowers room when their records are healthy.
+- caps.over_funds true means no limit can be raised: first free funds by trimming the UNUSED part of
+  low-utilization limits (down to about drawn plus a week's need, never below drawn).
 Give a decision for EVERY borrower (keep the old limit when no change is needed)."""

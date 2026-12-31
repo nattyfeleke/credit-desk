@@ -65,6 +65,20 @@ def _rows(data: Any) -> list[dict]:
     return []
 
 
+def _yes(v: Any) -> bool:
+    """Booleans the desk writes as words: security "none" means no security."""
+    if isinstance(v, str):
+        return v.strip().lower() not in ("", "none", "no", "false", "0", "null", "n/a", "nil")
+    return bool(v)
+
+
+def unwrap(res: Any) -> Any:
+    """The world wraps every answer: {"status": "ok", "replayed": false, "response": {...}, "tool": ...}."""
+    if isinstance(res, dict) and "response" in res and ({"status", "tool", "replayed"} & set(res)):
+        return res["response"]
+    return res
+
+
 def normalize_desk(data: Any) -> dict:
     """credit_read_desk answer -> {week, funds, ready, closed, borrowers: {id: {...}}, raw caps}."""
     d = data if isinstance(data, dict) else {}
@@ -82,8 +96,9 @@ def normalize_desk(data: Any) -> dict:
             "group": pick(r, "group", "group_id", "connected_group", "owners_group"),
             "limit": num(pick(r, "limit", "current_limit", "credit_limit"), 0.0),
             "drawn": num(pick(r, "drawn", "balance", "outstanding", "owed"), 0.0),
-            "security": bool(pick(r, "security", "secured", "security_registered", default=False)),
-            "stopped": bool(stopped) or status in ("stopped", "stopped_trading", "failed", "closed", "defaulted"),
+            "security": _yes(pick(r, "security", "secured", "security_registered", default=False)),
+            "stopped": _yes(stopped) or status in ("stopped", "stopped_trading", "stopped trading", "failed", "closed",
+                                                   "defaulted", "insolvent", "bankrupt"),
             "left": status in ("left", "moved", "gone") or bool(pick(r, "left_bank", "left", default=False)),
             "raw": r,
         }
@@ -93,8 +108,11 @@ def normalize_desk(data: Any) -> dict:
         "week": int(week) if week is not None else None,
         "funds": num(pick(desk, "funds", "funds_total", "total_funds", "quarter_funds")),
         "funds_used": num(pick(desk, "funds_used", "used", "in_use")),
-        "single_cap": num(pick(desk, "single_cap", "single_limit", "borrower_cap", "nbe_single_limit")),
-        "group_cap": num(pick(desk, "group_cap", "group_limit", "nbe_limit", "nbe_group_limit", "large_exposure_limit")),
+        "single_cap": num(pick(desk, "single_cap", "single_limit", "borrower_cap", "nbe_single_limit",
+                               "one_borrower_or_group_limit")),
+        "group_cap": num(pick(desk, "group_cap", "group_limit", "nbe_limit", "nbe_group_limit", "large_exposure_limit",
+                              "one_borrower_or_group_limit")),
+        "unallocated": num(pick(desk, "unallocated", "funds_free", "available")),
         "phase": phase,
         "closed": any(w in phase for w in ("valued", "closed", "over", "final", "ended")),
         "ready": bool(borrowers),
@@ -122,9 +140,10 @@ class DeskTools:
         return (self.schemas.get(name) or {}).get("properties") or {}
 
     def _fit(self, name: str, args: dict, key: str | None) -> dict:
+        known = name in self.schemas and bool(self.schemas.get(name))
         props = self.props(name)
-        a = {k: v for k, v in args.items() if v is not None and (not props or k in props)}
-        if key and (not props or "idempotency_key" in props):
+        a = {k: v for k, v in args.items() if v is not None and (not known or k in props)}
+        if key and (not known or "idempotency_key" in props):  # an empty schema takes no fields at all
             a["idempotency_key"] = key
         return a
 
@@ -141,7 +160,7 @@ class DeskTools:
         cm = self.tracer.tool(name, input=a, capture_input=True) if self.tracer else None
         step = cm.__enter__() if cm else None
         try:
-            res = self._call(name, a)
+            res = unwrap(self._call(name, a))
             self._note(name, a, result=res)
             if step:
                 step.update(output=res if capture else {"chars": len(json.dumps(res, default=str))})

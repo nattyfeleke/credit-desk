@@ -1,0 +1,137 @@
+{
+ "label": "steps",
+ "seconds": 121,
+ "cost": 0.2249,
+ "by_step": {
+  "digest_pages": {
+   "model": "openrouter:openai/gpt-4.1-mini",
+   "calls": 1,
+   "cost": 0.0004
+  },
+  "digest_files": {
+   "model": "openrouter:openai/gpt-4.1-nano",
+   "calls": 1,
+   "cost": 0.0001
+  },
+  "plan_visits": {
+   "model": "openrouter:openai/gpt-4.1-nano",
+   "calls": 13,
+   "cost": 0.0043
+  },
+  "decide_limits": {
+   "model": "openrouter:openai/gpt-4.1",
+   "calls": 13,
+   "cost": 0.22
+  }
+ },
+ "decisions_by_source": {
+  "model": 104
+ },
+ "B04_limits": [
+  [
+   1,
+   null
+  ],
+  [
+   2,
+   null
+  ],
+  [
+   3,
+   null
+  ],
+  [
+   4,
+   null
+  ],
+  [
+   5,
+   null
+  ],
+  [
+   6,
+   null
+  ],
+  [
+   7,
+   null
+  ],
+  [
+   8,
+   null
+  ],
+  [
+   9,
+   null
+  ],
+  [
+   10,
+   null
+  ],
+  [
+   11,
+   null
+  ],
+  [
+   12,
+   null
+  ],
+  [
+   13,
+   null
+  ]
+ ],
+ "outcomes": [
+  {
+   "type": "outcome",
+   "at": "2026-12-31T09:41:04+00:00",
+   "run_id": "q",
+   "borrower": "B06",
+   "stopped": false,
+   "left": false,
+   "raw": {
+    "id": "B06",
+    "business": "General wholesale",
+    "group": null,
+    "limit": 7200.0,
+    "drawn": 7200,
+    "stopped": false,
+    "security": true
+   }
+  },
+  {
+   "type": "outcome",
+   "at": "2026-12-31T09:41:04+00:00",
+   "run_id": "q",
+   "borrower": "B07",
+   "stopped": false,
+   "left": false,
+   "raw": {
+    "id": "B07",
+    "business": "Metal works",
+    "group": null,
+    "limit": 4600.0,
+    "drawn": 3833,
+    "stopped": false,
+    "security": false
+   }
+  },
+  {
+   "type": "outcome",
+   "at": "2026-12-31T09:41:04+00:00",
+   "run_id": "q",
+   "borrower": "B08",
+   "stopped": false,
+   "left": false,
+   "raw": {
+    "id": "B08",
+    "business": "Building materials",
+    "group": null,
+    "limit": 5800.0,
+    "drawn": 4801,
+    "stopped": false,
+    "security": false
+   }
+  }
+ ]
+}

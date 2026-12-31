@@ -7,7 +7,7 @@ Ported from the Week 3 operator agent (kestrel/simhours.py, same author), cut do
 Settings come from the environment or an untracked .env and are never printed:
     DESK_RELAY_URL / DESK_RELAY_KEY   (falls back to KESTREL_RELAY_URL / KESTREL_RELAY_KEY: the same
                                        relay endpoint "natty-operator" serves both weeks)
-    OPENROUTER_API_KEY, OPENROUTER_MODEL   the model (desk/models.py)
+    OPENROUTER_API_KEY, OPENROUTER_MODEL   the model (desk/models.py); DESK_MODEL_<STEP> per step
     LANGFUSE_*                              tracing (desk/tracing.py), optional
     DESK_TAG                                practice | graded (default practice)
 
@@ -28,6 +28,7 @@ import os
 import sqlite3
 import threading
 import time
+from typing import Any
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -53,6 +54,51 @@ def load_env(path: Path) -> None:
             continue
         k, v = line.split("=", 1)
         os.environ.setdefault(k.strip().removeprefix("export ").strip(), v.strip().strip('"').strip("'"))
+
+
+URL_KEYS = ("mcp_url", "url", "mcp", "endpoint", "mcp_endpoint", "door_url", "server_url", "base_url")
+TOKEN_KEYS = ("operator_token", "app_token", "token", "door_token", "access_token", "bearer", "bearer_token", "api_key")
+
+
+def world_door(args: dict) -> tuple[str | None, str | None, str | None]:
+    """The world's MCP door: world.mcp_url + world.operator_token in operator 1.0.0, found wherever a later
+    version puts it (a doors list, a nested object). Prefers the 'world' part of the message."""
+    found: list[tuple[int, str, str, Any]] = []
+
+    def walk(node: Any, depth: int, in_world: bool) -> None:
+        if isinstance(node, dict):
+            url = next((node[k] for k in URL_KEYS if isinstance(node.get(k), str) and node[k]
+                        and (k == "mcp_url" or node[k].startswith("http"))), None)
+            tok = next((node[k] for k in TOKEN_KEYS if isinstance(node.get(k), str) and node[k]), None) or next(
+                (v for k, v in node.items() if str(k).endswith("_token") and isinstance(v, str) and v), None)
+            if url and tok:
+                found.append((0 if in_world else 1, url, tok, node.get("expires_at")))
+            for k, v in node.items():
+                if depth < 5:
+                    walk(v, depth + 1, in_world or "world" in str(k).lower() or "door" in str(k).lower())
+        elif isinstance(node, list):
+            for v in node[:20]:
+                walk(v, depth + 1, in_world)
+
+    walk(args, 0, False)
+    if not found:
+        return None, None, None
+    found.sort(key=lambda f: f[0])
+    _, url, tok, exp = found[0]
+    return url, tok, exp
+
+
+def shape(node: Any, depth: int = 0) -> Any:
+    """Field names and types only: what Sim Hours sent, safe to read and keep."""
+    if depth > 6:
+        return "..."
+    if isinstance(node, dict):
+        return {str(k): shape(v, depth + 1) for k, v in node.items()}
+    if isinstance(node, list):
+        return [shape(node[0], depth + 1), f"({len(node)} items)"] if node else []
+    if isinstance(node, str):
+        return f"str[{len(node)}]" + (" url" if node.startswith("http") else "")
+    return type(node).__name__
 
 
 class DeskService:
@@ -126,13 +172,14 @@ class DeskService:
         first = self._get(f"start:{run_id}")
         if first:
             return first
-        world = args.get("world") or {}
-        if not world.get("mcp_url") or not world.get("operator_token"):
-            return self._put(f"start:{run_id}", {"accepted": False, "message": "world.mcp_url and operator_token are required"})
-        cfg = {"run_id": run_id, "mcp_url": world["mcp_url"], "operator_token": world["operator_token"],
-               "expires_at": world.get("expires_at")}
         state = self.base / run_id
         state.mkdir(parents=True, exist_ok=True)
+        (state / "start_shape.json").write_text(json.dumps(shape(args), indent=1), encoding="utf-8")  # names, no values
+        url, token, expires = world_door(args)
+        if not url or not token:  # not cached: a retry with the door in it can still open the run
+            return {"accepted": False, "message": "no world MCP url and token found in start_session "
+                                                  "(field names saved in start_shape.json)"}
+        cfg = {"run_id": run_id, "mcp_url": url, "operator_token": token, "expires_at": expires}
         (state / "session.json").write_text(json.dumps(cfg), encoding="utf-8")  # var/ is git-ignored
         (state / "brief.json").write_text(json.dumps({k: v for k, v in args.items() if k != "world"}, indent=1,
                                                      default=str), encoding="utf-8")

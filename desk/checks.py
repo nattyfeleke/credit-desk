@@ -60,7 +60,10 @@ def check_move(bid: str, proposed: float, book: dict[str, dict], caps: Caps, *,
         if harsh_ok and evidence_count >= 2:
             note("harsh", True, f"harsh step to {new} (drawn {drawn:.0f}) backed by {evidence_count} records")
         else:
-            soft = math.ceil(min(drawn, old * 0.97))   # the nearest limit that is not harsh
+            # the nearest limit that is not harsh and frees funds: down to drawn, never below it. A borrower
+            # already at or over its limit is held: a cut under drawn frees nothing (exposure = max(limit, drawn))
+            # and keeps it over the limit, and five weeks over the limit stops it trading.
+            soft = math.ceil(drawn) if drawn < old else math.ceil(old)
             note("harsh", False, f"{new} is below drawn {drawn:.0f} and >3% under {old:.0f} without two records "
                                  f"and harsh_ok; softened to {soft}")
             new = soft

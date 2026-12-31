@@ -15,7 +15,7 @@ uv run python -m dashboard.server --state var/runs/<run id>   # watch a run
 
 `.env` is never committed. It holds:
 - `DESK_RELAY_URL` and `DESK_RELAY_KEY` (or the Week 3 `KESTREL_RELAY_*` names; it is the same relay endpoint)
-- `OPENROUTER_API_KEY`, plus an optional `OPENROUTER_MODEL` (default `openai/gpt-4.1-mini`)
+- `OPENROUTER_API_KEY`, plus an optional `OPENROUTER_MODEL` (default `openai/gpt-4.1-mini`). Each step has its own model, set with `DESK_MODEL_<STEP>` ([docs/MODELS.md](docs/MODELS.md))
 - optionally `LANGFUSE_*`, to turn on tracing ([docs/TRACING.md](docs/TRACING.md))
 - `DESK_TAG=graded` for graded runs
 
@@ -25,6 +25,7 @@ uv run python -m dashboard.server --state var/runs/<run id>   # watch a run
 |---|---|---|
 | Front door | `desk/service.py` | operator@1.0.0 over the Sim Hours relay; a tick arriving twice is worked once |
 | Agent | `desk/agent.py` | reader → planner (visits) → decider → checks → recorder, one week per tick |
+| Crew | `desk/crew.py` | analyst, workout, independent risk reviewer, portfolio order: four eyes on every change ([docs/CREW.md](docs/CREW.md)); `DESK_CREW=0` for a single agent |
 | Checks | `desk/checks.py` | funds, NBE single/group limit, move size, harsh step (outside the model) |
 | Policy | `desk/policy.py`, `policy/lessons.json` | statement features in code, prompts, plain-code fallback, lessons carried across quarters |
 | Tools | `desk/tools.py` | the `credit_*` tools; arguments fitted to each tool's schema; every call logged |

@@ -124,3 +124,11 @@ def test_whole_quarter_through_the_contract(tmp_path):
     assert sum(r["type"] == "week_open" for r in recs) == 13
     assert sum(r["type"] == "outcome" for r in recs) == len(d.b)
     assert any(r["type"] == "security" and r["borrower"] == "B04" for r in recs)   # the failing importer
+
+
+def test_a_refused_harsh_cut_never_goes_below_drawn():
+    book = {"O": {"limit": 6000, "drawn": 8000, "group": None}, "U": {"limit": 6000, "drawn": 5900, "group": None}}
+    final, status, _ = check_move("O", 4500, book, Caps(funds=100_000))
+    assert final == 6000            # over its limit: a cut frees nothing and keeps it over; held
+    final, status, _ = check_move("U", 4500, book, Caps(funds=100_000))
+    assert final == 5900            # down to drawn, not below
