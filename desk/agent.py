@@ -37,6 +37,17 @@ from desk.tracing import Tracer
 OUTLOOK_WEEKS = (2, 6, 10)
 
 
+RUNWAY, RUNWAY_END = 3, 8  # weeks of drawn growth a limit must cover; from week 12 the book runs on unattended
+
+
+def drawn_growth(hist: dict, week: int, span: int = 4) -> float:
+    """Average weekly rise of drawn over the last `span` weeks seen (0 with fewer than two weeks)."""
+    pts = sorted((int(w), v) for w, v in hist.items() if v is not None and week - span <= int(w) <= week)
+    if len(pts) < 2 or pts[-1][0] == pts[0][0]:
+        return 0.0
+    return (pts[-1][1] - pts[0][1]) / (pts[-1][0] - pts[0][0])
+
+
 class DeskAgent:
     def __init__(self, run_id: str, state_dir: Path, tools: DeskTools, models: ModelClient | None = None,
                  tracer: Tracer | None = None, ready_wait_s: float = 90.0):
@@ -158,6 +169,7 @@ class DeskAgent:
                     r["drawn"] = dh[str(int(r["week"]))]
             stmts[bid] = policy.compact(rows) if rows else "[]"
             feats[bid] = policy.features(rows, b["limit"], b["drawn"])
+            feats[bid]["drawn_growth"] = drawn_growth(dh, week)
             for k in ("weeks_over_limit", "suppliers_waiting"):
                 if num(raw_b.get(k)) is not None:
                     feats[bid][k] = num(raw_b.get(k))
@@ -263,12 +275,16 @@ class DeskAgent:
         self.state["digest"] = digest
         self._save()
 
-    def _keep_fed(self, book: dict, decisions: dict, caps: Caps, feats: dict, visits: dict) -> dict[str, list]:
+    def _keep_fed(self, book: dict, decisions: dict, caps: Caps, feats: dict, visits: dict,
+                  week: int = 0) -> dict[str, list]:
         """Code rules from the handbook, applied to the crew's limits before the checks:
           keep_fed   a borrower not rated red is never cut below what it needs (drawn plus suppliers waiting,
                      plus 10%): a limit under its need sends it over the limit, and 5 weeks over stops it trading
           feed_need  a borrower not rated red with suppliers waiting or weeks over its limit is raised to cover
                      the need (the checks still hold funds, the central bank limit and the move size)
+          runway     need also covers the drawn growth of the next weeks (3 weeks; 8 from week 12, because the
+                     book is valued 13 weeks after the quarter with no more moves, and a borrower survives up
+                     to 5 weeks over its limit): a growing borrower is raised before it hits the limit
           free_funds when the raises need more than the free funds, the unused room of low-use borrowers not
                      rated red is trimmed (never below need), so the money goes where it is needed
         Returns the check rows per borrower, for the decision record."""
@@ -280,7 +296,8 @@ class DeskAgent:
             f = feats.get(bid, {})
             bands[bid] = policy.risk_band(f, visits.get(bid))
             waiting = num(f.get("suppliers_waiting"), 0) or 0
-            need[bid] = math.ceil((b["drawn"] + waiting) * 1.10)
+            runway = (RUNWAY_END if week >= 12 else RUNWAY) * max(0.0, num(f.get("drawn_growth"), 0) or 0)
+            need[bid] = math.ceil((b["drawn"] + waiting + runway) * 1.10)
         for bid, band in bands.items():
             d, old = decisions[bid], book[bid]["limit"]
             if band == "red":
@@ -292,11 +309,13 @@ class DeskAgent:
                     f"waiting, +10%) and it is rated {band}; cut only the unused room, to {new:.0f}"})
                 d["limit"] = new
             f = feats.get(bid, {})
-            if ((num(f.get("suppliers_waiting"), 0) or 0) > 0 or (num(f.get("weeks_over_limit"), 0) or 0) > 0) \
-                    and d["limit"] < need[bid]:
+            short = ((num(f.get("suppliers_waiting"), 0) or 0) > 0 or (num(f.get("weeks_over_limit"), 0) or 0) > 0
+                     or (num(f.get("drawn_growth"), 0) or 0) > 0)
+            if short and d["limit"] < need[bid]:
                 rows.setdefault(bid, []).append({"name": "feed_need", "ok": False, "detail":
-                    f"suppliers waiting {f.get('suppliers_waiting')} / weeks over limit {f.get('weeks_over_limit')} and "
-                    f"rated {band}: raised from {d['limit']:.0f} toward its need {need[bid]}"})
+                    f"suppliers waiting {f.get('suppliers_waiting')} / weeks over limit {f.get('weeks_over_limit')} / "
+                    f"drawn growing {num(f.get('drawn_growth'), 0) or 0:.0f} a week, rated {band}: raised from "
+                    f"{d['limit']:.0f} toward its need {need[bid]} (drawn + waiting + growth runway, +10%)"})
                 d["limit"] = float(need[bid])
         free = caps.funds - total_exposure(book)
         want = sum(max(0.0, decisions[k]["limit"] - book[k]["limit"]) for k in bands)
@@ -460,7 +479,7 @@ class DeskAgent:
     # ------------------------------------------------------------------ checks + writes
     def _apply(self, week: int, book: dict, decisions: dict, caps: Caps, feats: dict, visits: dict) -> dict:
         counts = {"changed": 0, "corrected": 0, "blocked": 0, "security": 0}
-        guards = self._keep_fed(book, decisions, caps, feats, visits)
+        guards = self._keep_fed(book, decisions, caps, feats, visits, week)
         for bid in crew.portfolio_order(book, decisions):  # cuts first (they free funds), then raises, safest first
             d, b = decisions[bid], book[bid]
             old = b["limit"]

@@ -152,3 +152,20 @@ def test_the_week_runs_as_a_langgraph_with_a_workout_branch(tmp_path):
     assert a.route_after_analyst({"bands": {"A": "red"}}) == "workout"
     a.open(); a.on_tick("w1", {})
     assert "review_limits" in m.seen                                   # the graph reached the reviewer node
+
+
+def test_growth_runway_raises_before_the_limit_and_more_at_the_close(tmp_path):
+    from desk.agent import drawn_growth
+    from desk.checks import Caps
+    d = FakeDesk()
+    a = DeskAgent("r", tmp_path, DeskTools(d, tmp_path), ready_wait_s=0)
+    assert drawn_growth({"1": 4000, "2": 4100, "3": 4200, "4": 4300}, 4) == 100
+    assert drawn_growth({"4": 4300}, 4) == 0
+    steady = {"util": 0.86, "credits_change": 0.0, "credit_falls_in_a_row": 0, "swing": 0.1, "drawn_growth": 100}
+    book = {"G": {"limit": 5000, "drawn": 4300, "group": None}}
+    dec = {"G": {"limit": 5000}}
+    a._keep_fed(book, dec, Caps(funds=50_000), {"G": dict(steady)}, {}, week=6)
+    assert dec["G"]["limit"] == 5060                       # (4300 + 3*100) * 1.1
+    dec = {"G": {"limit": 5000}}
+    a._keep_fed(book, dec, Caps(funds=50_000), {"G": dict(steady)}, {}, week=12)
+    assert dec["G"]["limit"] == 5610                       # (4300 + 8*100) * 1.1
