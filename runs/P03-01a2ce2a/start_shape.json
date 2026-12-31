@@ -1,0 +1,23 @@
+{
+ "goal": {
+  "text": "str[51]",
+  "measure": "str[56]"
+ },
+ "brief": "str[143]",
+ "world": {
+  "mcp_url": "str[38] url",
+  "app_token": "str[251]",
+  "expires_at": "str[25]",
+  "inbound_url": "str[82] url",
+  "inbound_secret": "str[50]",
+  "webhook_secret": "str[50]"
+ },
+ "run_id": "str[36]",
+ "products": [
+  "str[14]",
+  "(1 items)"
+ ],
+ "client_name": "str[20]",
+ "virtual_now": "str[20]",
+ "owner_brief_id": "str[8]"
+}

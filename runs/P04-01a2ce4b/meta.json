@@ -1,0 +1,30 @@
+{
+ "n": 4,
+ "kind": "practice",
+ "run_id": "01a2ce4b-2b67-75fb-9dc9-a807dd1b1ef7",
+ "title": "v2 all fixes from P03, whole quarter",
+ "link": "https://simhours.10academy.org/play/runs/01a2ce4b-2b67-75fb-9dc9-a807dd1b1ef7",
+ "commit": "daf864c",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Week 1: token refused after the desk opened (race between the open thread and the tick); MCP lock added mid-run",
+  "All P03 fixes in place from week 2"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "errors.log",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}

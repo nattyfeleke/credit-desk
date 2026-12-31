@@ -1,0 +1,31 @@
+{
+ "n": 3,
+ "kind": "practice",
+ "run_id": "01a2ce2a-3697-74b0-a7de-8af0075e6fdd",
+ "title": "v1 first live run: tool shapes fixed mid-run",
+ "link": "https://simhours.10academy.org/play/runs/01a2ce2a-3697-74b0-a7de-8af0075e6fdd",
+ "commit": "daf864c",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Runs P01/P02 lost: start_session sent world.app_token (fixed: any *_token)",
+  "Weeks 1-2 lost: answers wrapped in {status,response}; empty schemas got extra fields (fixed mid-run)",
+  "Mid-run: harsh-step budget (security counts), no invented 3% move cap, refused harsh cut never below drawn"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "errors.log",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}

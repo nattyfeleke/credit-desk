@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/home/deploy/credit-desk/desk/tools.py", line 144, in call
+    res = self._call(name, a)
+          ^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/mcp_client.py", line 102, in call
+    raise MCPError(str(err.get("code", "error")), str(err.get("message", "")))
+desk.mcp_client.MCPError: invalid_args: credit_open_desk: check arguments
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/deploy/credit-desk/desk/service.py", line 194, in _open_desk
+    self.agent.open()
+  File "/home/deploy/credit-desk/desk/agent.py", line 97, in open
+    self.tools.call("credit_open_desk", {}, key=self.tools.key(self.run_id, "open"))
+  File "/home/deploy/credit-desk/desk/tools.py", line 155, in call
+    raise ToolError(f"{name}: {exc}") from exc
+desk.tools.ToolError: credit_open_desk: invalid_args: credit_open_desk: check arguments
+
