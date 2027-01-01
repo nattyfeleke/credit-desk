@@ -132,3 +132,13 @@ def test_a_refused_harsh_cut_never_goes_below_drawn():
     assert final == 6000            # over its limit: a cut frees nothing and keeps it over; held
     final, status, _ = check_move("U", 4500, book, Caps(funds=100_000))
     assert final == 5900            # down to drawn, not below
+
+
+def test_a_week_out_of_time_skips_the_review_and_still_sets_limits(tmp_path, monkeypatch):
+    import desk.agent as agent_mod
+    monkeypatch.setattr(agent_mod, "REVIEW_BUDGET_S", -1.0)   # practice run 01a2d259: the skip note crashed the week
+    d, a = _agent(tmp_path, GreedyModel())
+    a.open()
+    a.on_tick("e1", {})
+    recs = list(DeskRecord(tmp_path).read())
+    assert any(r["type"] == "decision" for r in recs)
