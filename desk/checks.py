@@ -50,7 +50,12 @@ def check_move(bid: str, proposed: float, book: dict[str, dict], caps: Caps, *,
          f"asked {proposed} is negative; set to 0")
 
     lo, hi = round(old * (1 - caps.max_move)), round(old * (1 + caps.max_move))
-    if new > hi or new < lo:
+    if lo > new >= math.ceil(drawn):
+        # unused room handed back is not a harsh step and the handbook sets no size for a move: cut it at once
+        # (practice run 01a2d076: a borrower that repaid kept 8,000 unused for weeks, 25% a week, while the
+        # desk was over its funds and three borrowers sat at their limits)
+        note("move_size", True, f"cut to {new}, not under drawn {drawn:.0f}: unused room back at once")
+    elif new > hi or new < lo:
         clipped = min(max(new, lo), hi)
         note("move_size", False, f"asked {new} is more than {caps.max_move:.0%} from {old:.0f}; cut to {clipped}")
         new = clipped

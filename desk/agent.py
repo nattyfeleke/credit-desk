@@ -87,9 +87,16 @@ def season_rise(path: dict, week: int, horizon: int, risen: float = 0.0, slack: 
     y = week - 52
     if str(y) not in path:
         return 0.0
-    lead = [path[str(k)] for k in range(y - 2 * slack, y + 1) if str(k) in path]
-    ahead = [path[str(k)] for k in range(y - slack, y + horizon + 1) if str(k) in path]
-    return max(0.0, max(ahead) - min(lead) - max(0.0, risen))
+    # the largest rise with its low point before its peak, from `slack` weeks back (practice run 01a2d076: low
+    # and peak taken in any order, a borrower repaying read as an 8,393 rise and kept 8,000 unused)
+    best, low = 0.0, None
+    for k in range(y - slack, y + horizon + 1):
+        v = path.get(str(k))
+        if v is None:
+            continue
+        low = v if low is None else min(low, v)
+        best = max(best, v - low)
+    return max(0.0, best - max(0.0, risen))
 
 
 def drawn_growth(hist: dict, week: int, span: int = 4) -> float:
