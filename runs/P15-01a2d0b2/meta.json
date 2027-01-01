@@ -1,0 +1,32 @@
+{
+ "n": 15,
+ "kind": "practice",
+ "run_id": "01a2d0b2-ac57-701b-aeb0-a655fb4e1bb9",
+ "title": "P15: all fixes, still raised on season in week 1",
+ "link": "https://simhours.10academy.org/play/runs/01a2d0b2-ac57-701b-aeb0-a655fb4e1bb9",
+ "commit": "c5b0629",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Unused room above drawn handed back at once; season rise needs its low before its peak"
+ ],
+ "learned": [
+  "0 of 14 in the world P12 also scored 0: coffee and oil raised in week 1 on last year's season and lot alone; free funds 3,967 -> 0",
+  "Worlds differ: the Worku world scored 49/63/56, the coffee-first world 0 twice; week-1 raises decide it"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}
