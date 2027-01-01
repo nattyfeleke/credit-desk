@@ -1,0 +1,33 @@
+{
+ "n": 23,
+ "kind": "practice",
+ "run_id": "01a2d34a-ac2e-765e-abe7-132f2bd3aee4",
+ "title": "P23: the 63-run code, season order fixed",
+ "link": "https://simhours.10academy.org/play/runs/01a2d34a-ac2e-765e-abe7-132f2bd3aee4",
+ "commit": "d6662f1",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Only change from 8c4ef6c: a season rise needs its low before its peak"
+ ],
+ "learned": [
+  "0 in world 62,092: four borrowers stopped by week 27. The metal works, trimmed 5,980 -> 5,287 in week 1, stopped in week 16",
+  "Across P05-P23 the score follows the stops by week 27, not the weeks: all 13 runs with 4 or more scored 0; 5 of the 6 runs with 3 scored 42-63 (P22 is the exception, unexplained)",
+  "Corrects earlier notes that early weeks were right and late weeks wrong: the correct cases are always an unbroken run from week 1, which fits one end-of-quarter result better than weekly marks"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}

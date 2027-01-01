@@ -1,0 +1,32 @@
+{
+ "n": 22,
+ "kind": "practice",
+ "run_id": "01a2d329-e2ea-77f7-aab2-95279c9757b1",
+ "title": "P22: late unused room back at once",
+ "link": "https://simhours.10academy.org/play/runs/01a2d329-e2ea-77f7-aab2-95279c9757b1",
+ "commit": "2d75f3e",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "From week 9, unused room above drawn comes back at once (only change from cef672f)"
+ ],
+ "learned": [
+  "0 in world 62,092, which starts 5,400 over its funds"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "errors.log",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}
