@@ -432,10 +432,15 @@ class DeskAgent:
                             and book[k]["limit"] > 0 and book[k]["drawn"] / book[k]["limit"] < 0.75
                             and decisions[k]["limit"] <= book[k]["limit"]),
                            key=lambda k: book[k]["drawn"] / book[k]["limit"])
+            staged = any(decisions[k].get("staged") for k in bands)
+            if staged:  # a blocked staged request comes first: others keep their 5-week need, not last year's peak
+                slack = sorted((k for k, band in bands.items() if band != "red" and not decisions[k].get("staged")
+                                and book[k]["limit"] > need[k] and decisions[k]["limit"] <= book[k]["limit"]),
+                               key=lambda k: book[k]["drawn"] / max(1.0, book[k]["limit"]))
             for k in slack:
                 if want <= free:
                     break
-                floor = max(keep[k], math.ceil(book[k]["drawn"] * 1.15))
+                floor = max(need[k] if staged else keep[k], math.ceil(book[k]["drawn"] * 1.15))
                 if decisions[k]["limit"] > floor:
                     gain = decisions[k]["limit"] - floor
                     rows.setdefault(k, []).append({"name": "free_funds", "ok": False, "detail":
@@ -456,6 +461,7 @@ class DeskAgent:
         extra = max(0.0, asks - st["base"])
         if not extra:
             return
+        st["given"] = max(0.0, (b["limit"] - st["base"]) / extra)  # what the desk actually took, not what was asked
         short = f.get("new_spend") or (num(f.get("suppliers_waiting"), 0) or 0) > 0 or \
             (num(f.get("weeks_over_limit"), 0) or 0) > 0 or b["drawn"] >= 0.9 * b["limit"]
         step = 0.10 if st["given"] == 0 else (0.25 if short else 0.0)
@@ -466,7 +472,7 @@ class DeskAgent:
                 f"({'first tenth' if st['given'] == 0 else 'account shows new spending or it is short'}): "
                 f"{d['limit']:.0f} -> {target:.0f}"})
             d["limit"] = float(round(target))
-            st["given"] += step
+            d["staged"] = True
 
     def _harsh_count(self, week: int) -> int:
         """Harsh steps (security asked, or a cut below drawn and >3% under the old limit) in the last 4 weeks.

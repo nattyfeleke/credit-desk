@@ -1,0 +1,34 @@
+{
+ "n": 9,
+ "kind": "practice",
+ "run_id": "01a2cfe8-1dce-7195-8c86-9d0ca6393304",
+ "title": "v7 outlooks from evidence, desk opened on the first tick",
+ "link": "https://simhours.10academy.org/play/runs/01a2cfe8-1dce-7195-8c86-9d0ca6393304",
+ "commit": "c7b0ea0",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Outlooks calibrated from the evidence: warning sign 90%+, weeks over the limit raise it, protected borrowers 10% or less",
+  "The desk is opened inside the first tick, not during start_session"
+ ],
+ "learned": [
+  "4 stopped again, the same four failing types (general wholesale week 7; building materials, uncountersigned civil works week 8; steel wholesale week 9); 6 survived",
+  "Outlooks matched the outcome for 9 of 10: 90-95% on the four that stopped, 10-15% on the survivors; the seasonal borrower was given 76% in week 10 during its season and survived",
+  "Weeks 2-13 ran with no error at all; week 1 started on the old code (the deploy was skipped when a git push failed) and was redone by hand at once"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}

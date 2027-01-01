@@ -210,6 +210,7 @@ def test_red_freeze_security_and_staged_request(tmp_path):
     assert dec["R"]["limit"] == 8000 and dec["R"]["security"] is True and rows["R"][0]["name"] == "red_freeze"
     assert dec["W"]["limit"] == 8300                       # a tenth of the 3000 extra
     dec = {"W": {"limit": 8300}, "R": {"limit": 8000}}
+    book["W"]["limit"] = 8300                              # the desk took the tenth
     a._keep_fed(book, dec, Caps(funds=50_000), {"W": {**ok, "staged_request": True, "new_spend": True}, "R": dict(ok)},
                 {}, week=2)
     assert dec["W"]["limit"] == 9050                       # then a quarter more: the account shows trucks
