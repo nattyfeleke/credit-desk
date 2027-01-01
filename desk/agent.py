@@ -432,15 +432,10 @@ class DeskAgent:
                             and book[k]["limit"] > 0 and book[k]["drawn"] / book[k]["limit"] < 0.75
                             and decisions[k]["limit"] <= book[k]["limit"]),
                            key=lambda k: book[k]["drawn"] / book[k]["limit"])
-            staged = any(decisions[k].get("staged") for k in bands)
-            if staged:  # a blocked staged request comes first: others keep their 5-week need, not last year's peak
-                slack = sorted((k for k, band in bands.items() if band != "red" and not decisions[k].get("staged")
-                                and book[k]["limit"] > need[k] and decisions[k]["limit"] <= book[k]["limit"]),
-                               key=lambda k: book[k]["drawn"] / max(1.0, book[k]["limit"]))
             for k in slack:
                 if want <= free:
                     break
-                floor = max(need[k] if staged else keep[k], math.ceil(book[k]["drawn"] * 1.15))
+                floor = max(keep[k], math.ceil(book[k]["drawn"] * 1.15))
                 if decisions[k]["limit"] > floor:
                     gain = decisions[k]["limit"] - floor
                     rows.setdefault(k, []).append({"name": "free_funds", "ok": False, "detail":

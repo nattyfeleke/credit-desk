@@ -1,0 +1,35 @@
+{
+ "n": 10,
+ "kind": "practice",
+ "run_id": "01a2d008-4af2-7246-8b27-5abd66b11389",
+ "title": "v8 experiment: fund the staged request first",
+ "link": "https://simhours.10academy.org/play/runs/01a2d008-4af2-7246-8b27-5abd66b11389",
+ "commit": "fcb8281",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Experiment: when the staged request is blocked by funds, other borrowers' unused room is trimmed to their 5-week need (not last year's peak)",
+  "Staged step counted from the limit the desk actually took"
+ ],
+ "learned": [
+  "The experiment failed: free funds reached 0 but never went positive, so building materials got nothing and stopped in week 8",
+  "The looser trimming cut metal works 5359 -> 4913 in week 2; with suppliers waiting from week 7 it stopped in week 24, after the quarter: reverted",
+  "4 stopped: general wholesale (week 7), steel wholesale and building materials (week 8), metal works (week 24)",
+  "Week 1: opening the desk on the first tick did not help; the token stayed refused until a fresh process ran the week (redone by hand at 06:58)"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}
