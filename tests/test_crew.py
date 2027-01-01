@@ -173,7 +173,7 @@ def test_growth_runway_raises_before_the_limit_and_more_at_the_close(tmp_path):
     assert dec["G"]["limit"] == 5060                       # (4300 + 3*100) * 1.1
     dec = {"G": {"limit": 5000}}
     a._keep_fed(book, dec, Caps(funds=50_000), {"G": dict(steady)}, {}, week=12)
-    assert dec["G"]["limit"] == 6160                       # (4300 + 13*100) * 1.1: 13 weeks unattended after the close
+    assert dec["G"]["limit"] == 6161                       # ceil((4300 + 13*100) * 1.1): 13 weeks unattended after the close
 
 
 def test_season_rise_reads_last_years_same_weeks():
