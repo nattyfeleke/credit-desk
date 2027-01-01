@@ -24,7 +24,7 @@ class MCPError(Exception):
         self.code, self.message = code, message
 
 
-REFUSED_BACKOFF_S = (0, 5, 15, 30, None)  # waits before each fresh session after a refused token; None = give up
+REFUSED_BACKOFF_S = (0, 5, 15, 30, 60, 90, 120, None)  # ~5.5 min of fresh sessions after a refused token; None = give up
 
 
 class MCPClient:
@@ -116,7 +116,7 @@ class MCPClient:
 
     def call(self, name: str, arguments: dict, timeout: float | None = None) -> Any:
         """Call a tool and return its data. Sim Hours tools answer {ok, data, error}; others plain content.
-        A refused token is retried on a fresh MCP session, after 0, 5, 15 and 30 s: the world binds a token to
+        A refused token is retried on a fresh MCP session, backing off up to about 5.5 minutes: the world binds a token to
         one session, and a new session was taken a few minutes later (practice runs 01a2ce74, 01a2ce99)."""
         try:
             with self._lock:

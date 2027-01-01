@@ -330,15 +330,9 @@ class DeskAgent:
                 digest.update(self.models.json_chat("digest_pages", policy.SYSTEM_DIGEST, text, max_tokens=1600))
             except Exception as exc:
                 digest["error"] = str(exc)[:200]
-            try:
-                text = "\n\n".join(f"=== {k} ({book[k]['name']}, {book[k]['business']}) ===\n{_text(v)[:2500]}"
-                                   for k, v in files.items())
-                self.state["files"] = self.models.json_chat("digest_files", policy.SYSTEM_FILES, text,
-                                                            max_tokens=1800).get("files", {})
-            except Exception:
-                self.state["files"] = {}
-        if not self.state["files"]:
-            self.state["files"] = {k: _text(v)[:250] for k, v in files.items()}
+        # the borrower files are kept word for word (about 300 characters each): a model summary dropped what
+        # the code rules read, such as "hire trucks and sell to small builders" (practice run 01a2cecd)
+        self.state["files"] = {k: _text(v)[:700] for k, v in files.items()}
         backstop = policy.parse_caps(_text(pages.get("handbook")))
         digest["caps"] = {**backstop, **{k: v for k, v in (digest.get("caps") or {}).items() if v is not None}}
         digest["caps_from_text"] = backstop
@@ -573,7 +567,7 @@ class DeskAgent:
         return {"id": k, "name": b["name"], "business": b["business"], "group": b.get("group"),
                 "limit": b["limit"], "drawn": b["drawn"], "security_held": k in self.state["security"] or b["security"],
                 "features": feats[k], "code_risk_band": policy.risk_band(feats[k], visits.get(k)),
-                "statement": stmts[k][:700], "file": str(self.state["files"].get(k, ""))[:250],
+                "statement": stmts[k][:700], "file": str(self.state["files"].get(k, ""))[:500],
                 "visit_this_week": visits.get(k), "past_visits": self.state["visits"].get(k, [])[-2:],
                 "notes": self.state["notes"].get(k, []),
                 "last_outlook": (self.state["outlooks"].get(k) or [None])[-1]}
