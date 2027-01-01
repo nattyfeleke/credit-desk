@@ -40,7 +40,7 @@ OUTLOOK_WEEKS = (2, 6, 10)
 
 SEASON_AHEAD = 5  # weeks of last year's seasonal rise a limit is set ahead for
 REVIEW_BUDGET_S = 9.0   # seconds into the week after which the reviewer is skipped
-RUNWAY, RUNWAY_END = 3, 8  # weeks of drawn growth a limit must cover; from week 12 the book runs on unattended
+RUNWAY, RUNWAY_END = 3, 13  # weeks of drawn growth a limit must cover; from week 12 the book runs on unattended
 
 
 def plan_visits(week: int, book: dict, bands: dict, visited: dict, warned: dict, files: dict) -> list[tuple[str, str]]:
@@ -506,7 +506,9 @@ class DeskAgent:
             for k in slack:
                 if want <= free:
                     break
-                floor = max(keep[k], math.ceil(book[k]["drawn"] * 1.10))
+                # fund real needs before room parked for later (cohort hint, 2027-01-01): trim to what it needs
+                # now, not to last year's peak; a season that shows is fed again by feed_need
+                floor = max(need[k], math.ceil(book[k]["drawn"] * 1.10))
                 if decisions[k]["limit"] > floor:
                     gain = decisions[k]["limit"] - floor
                     rows.setdefault(k, []).append({"name": "free_funds", "ok": False, "detail":
