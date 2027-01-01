@@ -39,6 +39,7 @@ OUTLOOK_WEEKS = (2, 6, 10)
 
 
 SEASON_AHEAD = 5  # weeks of last year's seasonal rise a limit is set ahead for
+REVIEW_BUDGET_S = 9.0   # seconds into the week after which the reviewer is skipped
 RUNWAY, RUNWAY_END = 3, 8  # weeks of drawn growth a limit must cover; from week 12 the book runs on unattended
 
 
@@ -202,6 +203,7 @@ class DeskAgent:
 
     # ------------------------------------------------------------------ graph nodes
     def node_open_week(self, s: dict) -> dict:
+        self._t0 = time.monotonic()   # the week's clock: the moves must be on the desk before the reply (~20 s)
         week, desk = s["week"], s["desk"]
         book = {k: dict(v) for k, v in desk["borrowers"].items()}
         caps = self._caps(desk)
@@ -269,9 +271,29 @@ class DeskAgent:
         return {"visits": visits}
 
     def node_analyst(self, s: dict) -> dict:
-        decisions = self._decide(s["week"], s["book"], s["feats"], s["stmts"], s["visits"], s["caps"])
         live = [k for k in s["book"] if not s["book"][k].get("stopped")]
         bands = {k: policy.risk_band(s["feats"][k], s["visits"].get(k)) for k in live}
+        # the workout reads only the red borrowers, known before the analyst answers: it runs alongside, so a
+        # week's moves reach the desk inside the reply window (practice run 01a2d0d4: moves landed ~30 s after
+        # the tick, three model calls in a row, while the reply timeout is 20 s)
+        self._workout_out = {}
+        red = [k for k, b in bands.items() if b == "red"]
+        th = None
+        if crew.enabled() and red:
+            book, feats, stmts, visits = s["book"], s["feats"], s["stmts"], s["visits"]
+            ctx = [self._bctx(k, book[k], feats, stmts, visits) for k in red]
+            common = self._common(s["week"], book)
+
+            def run():
+                try:
+                    self._workout_out = crew.workout(self.models, common, ctx)
+                except Exception:
+                    self._workout_out = {}
+            th = threading.Thread(target=run, daemon=True)
+            th.start()
+        decisions = self._decide(s["week"], s["book"], s["feats"], s["stmts"], s["visits"], s["caps"])
+        if th:
+            th.join(timeout=25)
         return {"decisions": decisions, "bands": bands}
 
     def route_after_analyst(self, s: dict) -> str:
@@ -288,8 +310,12 @@ class DeskAgent:
     def node_workout(self, s: dict) -> dict:
         """Workout takes over the borrowers the code rates red."""
         book, feats, stmts, visits, decisions = s["book"], s["feats"], s["stmts"], s["visits"], s["decisions"]
-        red = [self._bctx(k, book[k], feats, stmts, visits) for k, band in s["bands"].items() if band == "red"]
-        decisions.update(crew.workout(self.models, self._common(s["week"], book), red))
+        out = getattr(self, "_workout_out", None)
+        if out is None:   # not started alongside the analyst (tests call the node alone)
+            red = [self._bctx(k, book[k], feats, stmts, visits) for k, band in s["bands"].items() if band == "red"]
+            out = crew.workout(self.models, self._common(s["week"], book), red)
+        decisions.update(out)
+        self._workout_out = None
         return {"decisions": decisions}
 
     def node_reviewer(self, s: dict) -> dict:
@@ -305,7 +331,14 @@ class DeskAgent:
                     "outlook_pct": d.get("outlook_pct"), "evidence": d.get("evidence") or []}})
             else:
                 d["review_skipped"] = True
-        reviews = crew.review(self.models, self._common(s["week"], book), items)
+        spent = time.monotonic() - getattr(self, "_t0", time.monotonic())
+        if items and spent > REVIEW_BUDGET_S:
+            # out of time: the code checks still stand on every move; the week's moves must reach the desk first
+            reviews = {}
+            self.rec.write("note", run_id=self.run_id, week=s["week"],
+                           text=f"review skipped: {spent:.0f} s spent, the moves go to the desk on code checks")
+        else:
+            reviews = crew.review(self.models, self._common(s["week"], book), items)
         for k in s["bands"]:
             decisions[k] = crew.apply_review(book[k]["limit"], decisions[k], reviews.get(k), book[k]["drawn"])
         return {"decisions": decisions}
