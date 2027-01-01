@@ -400,6 +400,11 @@ class DeskAgent:
                 continue
             if band == "red":
                 drawn = book[bid]["drawn"]
+                if bid in warned and d["limit"] > old:
+                    # practice run 01a2d058: two borrowers raised the week their warning sign was seen
+                    rows.setdefault(bid, []).append({"name": "no_raise_warned", "ok": False, "detail":
+                        f"warning sign seen ({warned[bid][:90]}): no new money, asked {d['limit']:.0f} -> {old:.0f}"})
+                    d["limit"] = float(old)
                 if d["limit"] > drawn and old > drawn:   # no new money: unused room back to the desk, not harsh
                     new = max(math.ceil(drawn), 0)
                     if new < d["limit"]:
@@ -433,6 +438,13 @@ class DeskAgent:
                     f"(drawn + waiting + the larger of growth runway and seasonal rise + lot, +10%)"})
                 d["limit"] = float(need[bid])
                 d["urgency"] = (num(f.get("weeks_over_limit"), 0) or 0) * 10_000 + (num(f.get("suppliers_waiting"), 0) or 0)
+            if d["limit"] > old and not short and not d.get("staged"):
+                # practice run 01a2d058: the model raised seven borrowers in week 2 on "steady receipts", the
+                # desk ran out of funds, and no week came out right. A raise follows a need, not a good look.
+                rows.setdefault(bid, []).append({"name": "raise_needs_need", "ok": False, "detail":
+                    f"no suppliers waiting, not over its limit, no growth, season or lot ahead: asked "
+                    f"{d['limit']:.0f}, held at {old:.0f}"})
+                d["limit"] = float(old)
         free = caps.free if caps.free is not None else caps.funds - total_exposure(book)
         want = sum(max(0.0, decisions[k]["limit"] - book[k]["limit"]) for k in bands)
         if want > free:

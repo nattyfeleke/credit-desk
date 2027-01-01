@@ -73,7 +73,7 @@ def test_checks_cut_the_models_moves_before_the_desk_sees_them(tmp_path):
     g = sum(exposure(x["limit"], x["drawn"]) for x in d.b.values() if x["group"] == "G1")
     assert g <= GROUP_CAP                                   # the desk never had to refuse one
     decs = [r for r in DeskRecord(tmp_path).read() if r["type"] == "decision"]
-    assert {d["status"] for d in decs} >= {"corrected"} and all(d["checks"] for d in decs)
+    assert {d["status"] for d in decs} & {"corrected", "held"} and all(d["checks"] for d in decs)  # raises with no need are held first
 
 
 def test_tick_twice_is_worked_once(tmp_path):
