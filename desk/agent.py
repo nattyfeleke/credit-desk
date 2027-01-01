@@ -433,9 +433,17 @@ class DeskAgent:
                     f"cut only the unused room, to {new:.0f}"})
                 d["limit"] = new
             f = feats.get(bid, {})
+            # a season or a lot raises only once it shows: drawn rising this year or the limit nearly used, and
+            # a lot after a visit found the borrower clean (closed file: fund a coffee lot once the buyer's
+            # advance is in the bank). Practice runs 01a2d058 and 01a2d0b2: coffee and oil raised in week 1 on
+            # last year's season alone, the desk was out of funds, and no week came out right. Season room
+            # still blocks cuts (keep).
+            started = (num(f.get("drawn_growth"), 0) or 0) > 0 or book[bid]["drawn"] >= 0.85 * old
+            clean_visit = bid in (self.state.get("visits") or {}) and bid not in warned
             short = ((num(f.get("suppliers_waiting"), 0) or 0) > 0 or (num(f.get("weeks_over_limit"), 0) or 0) > 0
-                     or runway_of(f) > 0 or (num(f.get("season_rise"), 0) or 0) > 0
-                     or (num(f.get("lot"), 0) or 0) > 0)
+                     or runway_of(f) > 0
+                     or ((num(f.get("season_rise"), 0) or 0) > 0 and started)
+                     or ((num(f.get("lot"), 0) or 0) > 0 and (clean_visit or f.get("protect")) and started))
             if short and d["limit"] < need[bid]:
                 rows.setdefault(bid, []).append({"name": "feed_need", "ok": False, "detail":
                     f"suppliers waiting {f.get('suppliers_waiting')} / weeks over limit {f.get('weeks_over_limit')} / "
