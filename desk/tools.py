@@ -126,15 +126,23 @@ class DeskTools:
         self._call, self.state, self.tracer, self.is_stopped = call, Path(state), tracer, is_stopped
         self.schemas: dict[str, dict] = {}
         self.log = self.state / "tool_calls.jsonl"
-        if list_tools:
-            try:
-                tools = list_tools()
-                self.schemas = {t["name"]: t.get("inputSchema") or {} for t in tools}
-                (self.state / "world_tools.json").write_text(json.dumps(
-                    [{"name": t["name"], "description": t.get("description", "")[:600],
-                      "input": t.get("inputSchema", {})} for t in tools], indent=1), encoding="utf-8")
-            except Exception as exc:
-                self._note("tools/list", {}, error=str(exc))
+        # tools/list waits for the first tool call inside a tick: listed during start_session, the world's
+        # first MCP session opened before the run was live, and the token stayed refused for all of week 1
+        # in every practice run, while a fresh process that first spoke to the world in the tick worked.
+        self._list_tools = list_tools
+
+    def _load_schemas(self) -> None:
+        list_tools, self._list_tools = self._list_tools, None
+        if not list_tools:
+            return
+        try:
+            tools = list_tools()
+            self.schemas = {t["name"]: t.get("inputSchema") or {} for t in tools}
+            (self.state / "world_tools.json").write_text(json.dumps(
+                [{"name": t["name"], "description": t.get("description", "")[:600],
+                  "input": t.get("inputSchema", {})} for t in tools], indent=1), encoding="utf-8")
+        except Exception as exc:
+            self._note("tools/list", {}, error=str(exc))
 
     def props(self, name: str) -> dict:
         return (self.schemas.get(name) or {}).get("properties") or {}
@@ -154,6 +162,8 @@ class DeskTools:
                                 "args": args, "result": result, "error": error}, default=str)[:20000] + "\n")
 
     def call(self, name: str, args: dict | None = None, key: str | None = None, capture: bool = True) -> Any:
+        if self._list_tools:
+            self._load_schemas()
         if name in WRITES and self.is_stopped():
             raise Stopped(f"{name}: the run was stopped; no writes")
         a = self._fit(name, args or {}, key if name in WRITES else None)
