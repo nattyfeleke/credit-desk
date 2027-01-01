@@ -1,0 +1,29 @@
+{
+ "n": 5,
+ "kind": "practice",
+ "run_id": "01a2ce74-f5a5-76b4-9711-556a77bfe4e9",
+ "title": "v3 LangGraph + keep-fed rules",
+ "link": "https://simhours.10academy.org/play/runs/01a2ce74-f5a5-76b4-9711-556a77bfe4e9",
+ "commit": "581a245",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Week 1 token refused, redone by hand; HTTP client rebuilt on refusal from week 2"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "errors.log",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}

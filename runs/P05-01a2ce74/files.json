@@ -1,0 +1,92 @@
+{
+ "B01": {
+  "asks_for": 15254,
+  "group": "",
+  "id": "B01",
+  "name": "Birtukan PLC",
+  "notes": "Late 11 days in the last year. Loss of 1.1m in the last accounts, equity thin. Asks for more for the washed coffee season.",
+  "sector": "Coffee export",
+  "valued_last_year": 2314
+ },
+ "B02": {
+  "asks_for": 11361,
+  "group": "",
+  "id": "B02",
+  "name": "Negash and Family",
+  "notes": "Late 4 days once. Profit flat, large receivables. Asks for more until its main customer pays.",
+  "sector": "Civil works supplies",
+  "valued_last_year": 3156
+ },
+ "B03": {
+  "asks_for": 11361,
+  "group": "Wondimu family",
+  "id": "B03",
+  "name": "Zewdu Trading",
+  "notes": "Never late. Profit up 14%, large receivables. Its main customer has slowed down. Asks for more to hire trucks and sell to small builders.",
+  "sector": "Building materials",
+  "valued_last_year": 3787
+ },
+ "B04": {
+  "asks_for": 15254,
+  "group": "",
+  "id": "B04",
+  "name": "Selam and Partners",
+  "notes": "Never late. Profit of 0.9m in the last accounts. Asks for more for the washed coffee season.",
+  "sector": "Coffee export",
+  "valued_last_year": 526
+ },
+ "B05": {
+  "asks_for": 10099,
+  "group": "",
+  "id": "B05",
+  "name": "Yonas PLC",
+  "notes": "Never late. Sales up 60% in a year. Asks for more to keep up with orders.",
+  "sector": "Edible oil",
+  "valued_last_year": 3787
+ },
+ "B06": {
+  "asks_for": 0,
+  "group": "Wondimu family",
+  "id": "B06",
+  "name": "Genet PLC",
+  "notes": "Late 3 days once. Profit flat. No request.",
+  "sector": "Metal works",
+  "valued_last_year": 2314
+ },
+ "B07": {
+  "asks_for": 0,
+  "group": "",
+  "id": "B07",
+  "name": "Kebede Enterprise",
+  "notes": "Never late. Steady profit. No request.",
+  "sector": "Steel and cement wholesale",
+  "valued_last_year": 4418
+ },
+ "B08": {
+  "asks_for": 0,
+  "group": "",
+  "id": "B08",
+  "name": "Fikru and Daughters",
+  "notes": "Never late. Steady profit. No request.",
+  "sector": "School supplies",
+  "valued_last_year": 1998
+ },
+ "B09": {
+  "asks_for": 11361,
+  "group": "",
+  "id": "B09",
+  "name": "Haile Brothers",
+  "notes": "Late 6 days once. Profit flat, large receivables. Asks for more until its main customer pays.",
+  "sector": "Civil works supplies",
+  "valued_last_year": 2840
+ },
+ "B10": {
+  "asks_for": 11572,
+  "group": "",
+  "id": "B10",
+  "name": "Rahel PLC",
+  "notes": "Never late in five years. Profit up 9% in the last accounts. Asks for more to open two branches. The branch manager supports it.",
+  "sector": "General wholesale",
+  "valued_last_year": 3261
+ }
+}

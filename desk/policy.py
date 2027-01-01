@@ -117,6 +117,9 @@ def compact(rows: list[dict], n: int = 8) -> str:
 
 BAD_WORDS = re.compile(r"thin|late|arrear|below|unpaid|bounced|returned|closed|empty|dispute|default|"
                        r"cannot|can't|struggl|laid off|behind|overdue|sold|missing|lower than", re.I)
+# signs the closed files tie to a stop, whatever else the officer saw (a full yard does not cancel them)
+WARN_SIGNS = re.compile(r"fewer \w+ than|tills? (?:are |is )?closed|moved to another office|paid nothing|"
+                        r"pays? no one|cash withdrawn|withdrawn at head office|matching sums|no advance", re.I)
 GOOD_WORDS = re.compile(r"match|healthy|busy|full|steady|growing|on time|as stated|good|strong", re.I)
 
 
@@ -127,6 +130,8 @@ def risk_band(f: dict, visit: str | None) -> str:
     change, falls = f.get("credits_change", 0) or 0, f.get("credit_falls_in_a_row", 0) or 0
     weak = falls >= 2 or change < -0.05 or (f.get("weeks_pinned", 0) >= 2 and f.get("drawn_only_up"))
     bad_visit = bool(visit and BAD_WORDS.search(visit) and not GOOD_WORDS.search(visit))
+    if visit and WARN_SIGNS.search(visit):
+        return "red"
     red = ((falls >= 3 and change <= -0.08) or change <= -0.15
            or (f.get("weeks_pinned", 0) >= 3 and f.get("drawn_only_up") and change < 0)
            or (weak and bad_visit))
@@ -199,6 +204,24 @@ this week. Visit where the answer would change a decision: records that disagree
 large exposure with new warning signs, or a borrower whose limit you may raise a lot. JSON only:
 {"visits": [{"borrower": "<id>", "why": "<one sentence>"}]}"""
 
+CASE_LESSONS = """Lessons from the desk's closed files (match a borrower's file, statement and visits to them):
+- A borrower that lost its main customer and asks for money to sell to smaller buyers: give about a tenth of
+  the extra at once, then more in steps only when its account shows the spending (vans, trucks, drivers) and
+  weekly receipts from the new buyers grow. All at once ended in cash withdrawn and a stop.
+- A wholesaler whose trade buyers buy on credit, with tills closing or buyers stopping trading: their unpaid
+  weeks become its loss. Do not raise; hold it at about drawn; register security early.
+- Stock below the stock list, or cash withdrawn at head office: money is leaving the business. No raise;
+  register security.
+- A contractor waiting on a public bureau: approved certificates mean the bureau pays, so carry it. Projects
+  moved to another office, or a bureau that pays no one: it will stop; freeze at drawn early and register
+  security early (recovery falls the longer a failing business runs on).
+- Matching sums in and out with one company: no new money; register security.
+- Coffee with a signed contract AND the buyer's advance in the bank: fund its lots. A contract with no
+  advance: the buyer can walk away when the world price falls, so do not fund more lots.
+- A steady borrower with no request can still need far more in its season (features.season_peak): keep its
+  room; a desk over its funds cannot give it back later.
+- A slow decline in walk-in sales month after month ends in a stop after the quarter: do not raise it."""
+
 SYSTEM_DECIDE = """You run Debre Selam Bank's business credit desk for one quarter. The book is valued 13
 weeks after the quarter: interest received, minus losses on borrowers that stop trading, plus the worth
 of every borrower still trading AND still banking with us. Your policy:
@@ -233,5 +256,7 @@ Desk facts that override the rules above when they conflict:
 - Coffee and crude oil are bought in whole lots; a lot that doesn't fit under the limit is skipped and the
   borrower's worth can fall to a third. Give those borrowers room when their records are healthy.
 - caps.over_funds true means no limit can be raised: first free funds by trimming the UNUSED part of
-  low-utilization limits (down to about drawn plus a week's need, never below drawn).
+  low-utilization limits (down to about drawn plus a week's need, never below drawn), but never the room a
+  borrower's season needs: features.season_peak is last year's rise before the valuation.
+""" + CASE_LESSONS + """
 Give a decision for EVERY borrower (keep the old limit when no change is needed)."""

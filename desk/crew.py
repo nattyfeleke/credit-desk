@@ -137,13 +137,13 @@ def apply_review(old: float, d: dict, r: dict | None, drawn: float | None = None
 
 def portfolio_order(book: dict, decisions: dict[str, dict]) -> list[str]:
     """The portfolio manager: cuts first (largest first, they free the most room), then raises ranked by
-    lowest outlook, then most evidence. The checks then give scarce funds and group room in that order."""
+    urgency (weeks over the limit, then suppliers waiting), then lowest outlook, then most evidence. The checks then give scarce funds and group room in that order."""
     def key(k: str) -> tuple:
         d, old = decisions[k], book[k]["limit"]
         change = d["limit"] - old
         if change <= 0:
-            return (0, change, 0, 0)
-        return (1, num(d.get("outlook_pct"), 50), -len(d.get("evidence") or []), change)
+            return (0, change, 0, 0, 0)
+        return (1, -num(d.get("urgency"), 0), num(d.get("outlook_pct"), 50), -len(d.get("evidence") or []), change)
     return sorted(book, key=key)
 
 
@@ -160,3 +160,8 @@ def visit_guard(chosen: list[tuple[str, str]], visited: dict[str, list[str]], we
         if bid not in {b for b, _ in keep} and recent(bid) == 0:
             keep.append((bid, f"code: least recent evidence ({bands.get(bid)})"))
     return keep[:2]
+
+
+SYSTEM_WORKOUT = SYSTEM_WORKOUT + "\n" + __import__("desk.policy", fromlist=["CASE_LESSONS"]).CASE_LESSONS
+SYSTEM_REVIEW = SYSTEM_REVIEW + "\n" + __import__("desk.policy", fromlist=["CASE_LESSONS"]).CASE_LESSONS
+

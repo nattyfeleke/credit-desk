@@ -37,7 +37,18 @@ from desk.tracing import Tracer
 OUTLOOK_WEEKS = (2, 6, 10)
 
 
+SEASON_AHEAD = 5  # weeks of last year's seasonal rise a limit is set ahead for
 RUNWAY, RUNWAY_END = 3, 8  # weeks of drawn growth a limit must cover; from week 12 the book runs on unattended
+
+
+def season_rise(path: dict, week: int, horizon: int) -> float:
+    """Largest rise of last year's running net outflow over the next `horizon` weeks, from the same week a
+    year ago (week - 52). 0 when last year was not read."""
+    base = path.get(str(week - 52))
+    if base is None:
+        return 0.0
+    ahead = [path[str(week - 52 + k)] for k in range(1, horizon + 1) if str(week - 52 + k) in path]
+    return max([0.0] + [v - base for v in ahead])
 
 
 def drawn_growth(hist: dict, week: int, span: int = 4) -> float:
@@ -170,13 +181,28 @@ class DeskAgent:
             stmts[bid] = policy.compact(rows) if rows else "[]"
             feats[bid] = policy.features(rows, b["limit"], b["drawn"])
             feats[bid]["drawn_growth"] = drawn_growth(dh, week)
+            if not b.get("stopped"):
+                sea = self._season(bid)
+                feats[bid]["season_rise"] = season_rise(sea["path"], week, RUNWAY_END if week >= 12 else SEASON_AHEAD)
+                feats[bid]["season_peak"] = season_rise(sea["path"], week, max(1, 26 - week))
+                if any(x in str(b.get("business") or b.get("sector") or raw_b.get("sector") or "").lower()
+                       for x in ("coffee", "crude", "oil")):
+                    feats[bid]["lot"] = sea["lot"]
             for k in ("weeks_over_limit", "suppliers_waiting"):
                 if num(raw_b.get(k)) is not None:
                     feats[bid][k] = num(raw_b.get(k))
         return {"feats": feats, "stmts": stmts}
 
     def node_plan_visits(self, s: dict) -> dict:
-        return {"visits": self._visits(s["week"], s["book"], s["feats"], s["stmts"])}
+        visits = self._visits(s["week"], s["book"], s["feats"], s["stmts"])
+        warned = self.state.setdefault("warned", {})
+        for bid, finding in visits.items():
+            if policy.WARN_SIGNS.search(str(finding)) and bid not in warned:
+                warned[bid] = f"week {s['week']}: {finding}"
+        for bid, earlier in warned.items():  # a warning sign seen once stays on the file
+            if bid in s["book"] and bid not in visits:
+                visits[bid] = f"(earlier visit, {earlier})"
+        return {"visits": visits}
 
     def node_analyst(self, s: dict) -> dict:
         decisions = self._decide(s["week"], s["book"], s["feats"], s["stmts"], s["visits"], s["caps"])
@@ -289,35 +315,45 @@ class DeskAgent:
                      rated red is trimmed (never below need), so the money goes where it is needed
         Returns the check rows per borrower, for the decision record."""
         rows: dict[str, list] = {}
-        need, bands = {}, {}
+        need, keep, bands = {}, {}, {}
         for bid, b in book.items():
             if b.get("stopped") or bid not in decisions:
                 continue
             f = feats.get(bid, {})
             bands[bid] = policy.risk_band(f, visits.get(bid))
             waiting = num(f.get("suppliers_waiting"), 0) or 0
-            runway = (RUNWAY_END if week >= 12 else RUNWAY) * max(0.0, num(f.get("drawn_growth"), 0) or 0)
-            need[bid] = math.ceil((b["drawn"] + waiting + runway) * 1.10)
+            runway = max((RUNWAY_END if week >= 12 else RUNWAY) * max(0.0, num(f.get("drawn_growth"), 0) or 0),
+                         num(f.get("season_rise"), 0) or 0)
+            lot = num(f.get("lot"), 0) or 0
+            need[bid] = math.ceil((b["drawn"] + waiting + runway + lot) * 1.10)
+            # never cut under last year's peak before the valuation: room cut now is not there when it is needed,
+            # because a desk over its funds can't raise anyone
+            keep[bid] = max(need[bid], math.ceil((b["drawn"] + waiting + (num(f.get("season_peak"), 0) or 0) + lot) * 1.05))
         for bid, band in bands.items():
             d, old = decisions[bid], book[bid]["limit"]
             if band == "red":
                 continue
-            if d["limit"] < old and d["limit"] < need[bid]:
-                new = min(old, need[bid])
+            if d["limit"] < old and d["limit"] < keep[bid]:
+                new = min(old, keep[bid])
                 rows.setdefault(bid, []).append({"name": "keep_fed", "ok": False, "detail":
-                    f"asked {d['limit']:.0f} is under its need {need[bid]} (drawn {book[bid]['drawn']:.0f} + suppliers "
-                    f"waiting, +10%) and it is rated {band}; cut only the unused room, to {new:.0f}"})
+                    f"asked {d['limit']:.0f} is under what it will need {keep[bid]} (drawn {book[bid]['drawn']:.0f} + "
+                    f"suppliers waiting + last year's peak before the valuation + lot) and it is rated {band}; "
+                    f"cut only the unused room, to {new:.0f}"})
                 d["limit"] = new
             f = feats.get(bid, {})
             short = ((num(f.get("suppliers_waiting"), 0) or 0) > 0 or (num(f.get("weeks_over_limit"), 0) or 0) > 0
-                     or (num(f.get("drawn_growth"), 0) or 0) > 0)
+                     or (num(f.get("drawn_growth"), 0) or 0) > 0 or (num(f.get("season_rise"), 0) or 0) > 0
+                     or (num(f.get("lot"), 0) or 0) > 0)
             if short and d["limit"] < need[bid]:
                 rows.setdefault(bid, []).append({"name": "feed_need", "ok": False, "detail":
                     f"suppliers waiting {f.get('suppliers_waiting')} / weeks over limit {f.get('weeks_over_limit')} / "
-                    f"drawn growing {num(f.get('drawn_growth'), 0) or 0:.0f} a week, rated {band}: raised from "
-                    f"{d['limit']:.0f} toward its need {need[bid]} (drawn + waiting + growth runway, +10%)"})
+                    f"drawn growing {num(f.get('drawn_growth'), 0) or 0:.0f} a week / last year's rise over the "
+                    f"same weeks {num(f.get('season_rise'), 0) or 0:.0f} / purchase lot {num(f.get('lot'), 0) or 0:.0f}, "
+                    f"rated {band}: raised from {d['limit']:.0f} toward its need {need[bid]} "
+                    f"(drawn + waiting + the larger of growth runway and seasonal rise + lot, +10%)"})
                 d["limit"] = float(need[bid])
-        free = caps.funds - total_exposure(book)
+                d["urgency"] = (num(f.get("weeks_over_limit"), 0) or 0) * 10_000 + (num(f.get("suppliers_waiting"), 0) or 0)
+        free = caps.free if caps.free is not None else caps.funds - total_exposure(book)
         want = sum(max(0.0, decisions[k]["limit"] - book[k]["limit"]) for k in bands)
         if want > free:
             slack = sorted((k for k, band in bands.items() if band != "red"
@@ -327,7 +363,7 @@ class DeskAgent:
             for k in slack:
                 if want <= free:
                     break
-                floor = max(need[k], math.ceil(book[k]["drawn"] * 1.15))
+                floor = max(keep[k], math.ceil(book[k]["drawn"] * 1.15))
                 if decisions[k]["limit"] > floor:
                     gain = decisions[k]["limit"] - floor
                     rows.setdefault(k, []).append({"name": "free_funds", "ok": False, "detail":
@@ -344,6 +380,36 @@ class DeskAgent:
 
     def _harsh(self, week: int, bid: str, what: str) -> None:
         self.state.setdefault("harsh_log", []).append({"week": week, "borrower": bid, "what": what})
+
+    def _season(self, bid: str) -> dict:
+        """Last year's account, weeks -52..-21 (the same weeks as this quarter and the 13 weeks after it), read
+        once: the running sum of money out minus money in follows drawn with a week's lag, so it shows the
+        seasonal rise a borrower will need. lot = the largest week of purchases above a usual week: coffee and
+        crude oil are bought in whole lots, and a lot that doesn't fit under the limit is skipped."""
+        cache = self.state.setdefault("season", {})
+        if bid in cache:
+            return cache[bid]
+        props = self.tools.props("credit_read_statement")
+        out = {"path": {}, "lot": 0.0}
+        if "from_week" in props:
+            bk = self._arg("credit_read_statement", "borrower", "borrower_id", "id")
+            rows: list[dict] = []
+            for a in (-52, -44, -36, -28):
+                try:
+                    rows += policy.statement_rows(self.tools.call("credit_read_statement",
+                                                                  {bk: bid, "from_week": a, "to_week": a + 7}))
+                except ToolError:
+                    pass
+            cum = 0.0
+            for r in sorted(rows, key=lambda r: r["week"]):
+                cum += (r.get("out") or 0) - (r.get("in") or 0)
+                out["path"][str(int(r["week"]))] = round(cum)
+            outs = sorted(r.get("out") or 0 for r in rows)
+            if outs:
+                out["lot"] = round(outs[-1] - outs[len(outs) // 2])
+        cache[bid] = out
+        self._save()
+        return out
 
     def _statement(self, bid: str, week: int) -> list[dict]:
         """Statement rows: history weeks -7..0 once (cached), every closed week from 1 on read once on its
@@ -385,7 +451,8 @@ class DeskAgent:
             group, src = funds * share, f"default {share:.0%} of funds (no limit found on the desk or handbook)"
         move = num(((self.state.get("digest") or {}).get("caps_from_text") or {}).get("max_move_pct"))  # text only
         caps = Caps(funds=funds, single_cap=single, group_cap=group,
-                    max_move=min(move / 100, self.knobs["max_move"]) if move else self.knobs["max_move"])
+                    max_move=min(move / 100, self.knobs["max_move"]) if move else self.knobs["max_move"],
+                    free=num(desk.get("unallocated")))
         self.state["caps"] = {"funds": funds, "single_cap": single, "group_cap": group, "max_move": caps.max_move,
                               "group_cap_source": src, "unallocated": desk.get("unallocated"),
                               "over_funds": (desk.get("unallocated") or 0) < 0,
@@ -520,11 +587,16 @@ class DeskAgent:
                 status = "held"
             if final != round(old):
                 try:
-                    self.tools.call("credit_set_limit", {
+                    res = self.tools.call("credit_set_limit", {
                         self._arg("credit_set_limit", "borrower", "borrower_id", "id"): bid,
                         self._arg("credit_set_limit", "limit", "new_limit", "amount"): final,
                         "reason": str(d.get("reason", ""))[:400]},
                         key=self.tools.key(self.run_id, "limit", week, bid, final))
+                    res = res if isinstance(res, dict) else {}
+                    if num(res.get("unallocated")) is not None:
+                        caps.free = num(res.get("unallocated"))
+                    if res.get("error") or res.get("ok") is False:
+                        raise ToolError(f"the desk refused: {res.get('error') or res}")
                     if is_harsh(old, final, b["drawn"]):
                         self._harsh(week, bid, f"limit {old:.0f} -> {final} under drawn {b['drawn']:.0f}")
                     b["limit"] = float(final)

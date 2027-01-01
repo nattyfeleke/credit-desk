@@ -29,6 +29,7 @@ class Caps:
     single_cap: float | None = None
     group_cap: float | None = None
     max_move: float = 0.25
+    free: float | None = None   # the desk's own unallocated funds (it counts stopped borrowers' drawn for 12 weeks)
 
 
 def check_move(bid: str, proposed: float, book: dict[str, dict], caps: Caps, *,
@@ -93,6 +94,19 @@ def check_move(bid: str, proposed: float, book: dict[str, dict], caps: Caps, *,
     if caps.group_cap and group:
         cap_to(caps.group_cap, others(lambda x: x.get("group") == group), "group_cap", f"group {group}")
     cap_to(caps.funds, others(lambda x: True), "funds", "desk exposure")
+    if caps.free is not None and exposure(new, drawn) > cur_exp:
+        free = caps.free
+        if free <= 0:
+            note("unallocated", False, f"the desk reports {free:.0f} unallocated: while it is over its funds no "
+                                       f"limit can be raised; held at {old:.0f}")
+            new = round(old)
+        elif exposure(new, drawn) - cur_exp > free:
+            allowed = max(round(old), math.floor(cur_exp + free))
+            note("unallocated", False, f"raise needs {exposure(new, drawn) - cur_exp:.0f} but the desk has only "
+                                       f"{free:.0f} unallocated; cut to {allowed}")
+            new = min(new, allowed)
+        else:
+            note("unallocated", True, f"{free:.0f} unallocated")
 
     if status == "corrected" and new == round(old) and round(float(proposed)) > old:
         status = "blocked"

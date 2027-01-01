@@ -169,3 +169,22 @@ def test_growth_runway_raises_before_the_limit_and_more_at_the_close(tmp_path):
     dec = {"G": {"limit": 5000}}
     a._keep_fed(book, dec, Caps(funds=50_000), {"G": dict(steady)}, {}, week=12)
     assert dec["G"]["limit"] == 5610                       # (4300 + 8*100) * 1.1
+
+
+def test_season_rise_reads_last_years_same_weeks():
+    from desk.agent import season_rise
+    path = {str(w): 0 for w in range(-52, -20)}
+    for w in range(-46, -20):
+        path[str(w)] = 1400 * (w + 47)          # last year: from week 6 on, 1400 more drawn every week
+    assert season_rise(path, 2, 5) == 1400 * 2  # weeks -49..-45: the rise starts at -46
+    assert season_rise(path, 8, 5) == 1400 * 5
+    assert season_rise({}, 8, 5) == 0
+
+
+def test_a_raise_is_held_while_the_desk_is_over_its_funds():
+    from desk.checks import Caps, check_move
+    book = {"A": {"limit": 1000, "drawn": 1000, "group": None}}
+    new, status, rows = check_move("A", 1200, book, Caps(funds=10_000, free=-50))
+    assert new == 1000 and any(r["name"] == "unallocated" and not r["ok"] for r in rows)
+    new, _, _ = check_move("A", 1200, book, Caps(funds=10_000, free=80))
+    assert new == 1080
