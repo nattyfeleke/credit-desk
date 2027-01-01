@@ -1,0 +1,34 @@
+{
+ "n": 17,
+ "kind": "practice",
+ "run_id": "01a2d259-d551-73b4-a7b5-9b28d131220f",
+ "title": "P17: moves before the reply (weeks 1-3 crashed)",
+ "link": "https://simhours.10academy.org/play/runs/01a2d259-d551-73b4-a7b5-9b28d131220f",
+ "commit": "2aa8417",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Workout alongside the analyst, reviewer skipped past 9 s, deliver waits 15 s",
+  "From week 4 (fix deployed mid-run): fast reply, trim to today's need, 13-week end runway"
+ ],
+ "learned": [
+  "Weeks 1-3 crashed: the review-skip note was an unknown record type; fixed and tested",
+  "Cohort hint: reply accepted at once; the book is checked at the end of the week"
+ ],
+ "score": 42,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "errors.log",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}

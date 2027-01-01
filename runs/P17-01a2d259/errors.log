@@ -1,0 +1,136 @@
+Traceback (most recent call last):
+  File "/home/deploy/credit-desk/desk/tools.py", line 173, in call
+    res = unwrap(self._call(name, a))
+                 ^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/mcp_client.py", line 126, in call
+    self.initialize()
+  File "/home/deploy/credit-desk/desk/mcp_client.py", line 95, in initialize
+    self._rpc("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+  File "/home/deploy/credit-desk/desk/mcp_client.py", line 85, in _rpc
+    data = self._post(msg, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/mcp_client.py", line 57, in _post
+    raise MCPError("unauthenticated", "the server refused the token")
+desk.mcp_client.MCPError: unauthenticated: the server refused the token
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/deploy/credit-desk/desk/service.py", line 230, in work
+    summary = self.agent.on_tick(eid, args.get("payload") or {})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/agent.py", line 182, in on_tick
+    desk = self._read_desk()
+           ^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/agent.py", line 157, in _read_desk
+    desk = normalize_desk(self.tools.call("credit_read_desk", {}))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/tools.py", line 184, in call
+    raise ToolError(f"{name}: {exc}") from exc
+desk.tools.ToolError: credit_read_desk: unauthenticated: the server refused the token
+
+Traceback (most recent call last):
+  File "/home/deploy/credit-desk/desk/service.py", line 230, in work
+    summary = self.agent.on_tick(eid, args.get("payload") or {})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/agent.py", line 191, in on_tick
+    summary = self._week(week, desk)
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/agent.py", line 201, in _week
+    out = self._graph.invoke({"week": week, "desk": desk})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 4078, in invoke
+    for chunk in self.stream(
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 3126, in stream
+    for _ in runner.tick(
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py", line 215, in tick
+    run_with_retry(
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py", line 626, in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 788, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 476, in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/graph.py", line 40, in run
+    return fn(state) or {}
+           ^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/agent.py", line 338, in node_reviewer
+    self.rec.write("note", run_id=self.run_id, week=s["week"],
+  File "/home/deploy/credit-desk/desk/records.py", line 48, in write
+    raise ValueError(f"unknown record type {rtype!r}")
+ValueError: unknown record type 'note'
+During task with name 'reviewer' and id 'bd5a4f65-e035-f53c-b19f-7c5e751748fa'
+
+Traceback (most recent call last):
+  File "/home/deploy/credit-desk/desk/service.py", line 230, in work
+    summary = self.agent.on_tick(eid, args.get("payload") or {})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/agent.py", line 191, in on_tick
+    summary = self._week(week, desk)
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/agent.py", line 201, in _week
+    out = self._graph.invoke({"week": week, "desk": desk})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 4078, in invoke
+    for chunk in self.stream(
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 3126, in stream
+    for _ in runner.tick(
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py", line 215, in tick
+    run_with_retry(
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py", line 626, in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 788, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 476, in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/graph.py", line 40, in run
+    return fn(state) or {}
+           ^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/agent.py", line 338, in node_reviewer
+    self.rec.write("note", run_id=self.run_id, week=s["week"],
+  File "/home/deploy/credit-desk/desk/records.py", line 48, in write
+    raise ValueError(f"unknown record type {rtype!r}")
+ValueError: unknown record type 'note'
+During task with name 'reviewer' and id 'ece5a174-4bd3-28b8-6d24-0f28d93c9345'
+
+Traceback (most recent call last):
+  File "/home/deploy/credit-desk/desk/service.py", line 230, in work
+    summary = self.agent.on_tick(eid, args.get("payload") or {})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/agent.py", line 191, in on_tick
+    summary = self._week(week, desk)
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/agent.py", line 201, in _week
+    out = self._graph.invoke({"week": week, "desk": desk})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 4078, in invoke
+    for chunk in self.stream(
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/pregel/main.py", line 3126, in stream
+    for _ in runner.tick(
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py", line 215, in tick
+    run_with_retry(
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py", line 626, in run_with_retry
+    return task.proc.invoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 788, in invoke
+    input = context.run(step.invoke, input, config, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py", line 476, in invoke
+    ret = self.func(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/graph.py", line 40, in run
+    return fn(state) or {}
+           ^^^^^^^^^
+  File "/home/deploy/credit-desk/desk/agent.py", line 338, in node_reviewer
+    self.rec.write("note", run_id=self.run_id, week=s["week"],
+  File "/home/deploy/credit-desk/desk/records.py", line 48, in write
+    raise ValueError(f"unknown record type {rtype!r}")
+ValueError: unknown record type 'note'
+During task with name 'reviewer' and id '38a0c510-9912-8130-c235-db4abd41837b'
+
