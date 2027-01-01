@@ -52,7 +52,9 @@ def _run(tmp_path, model, weeks=1):
 
 def test_reviewer_rejects_and_no_raise_reaches_the_desk(tmp_path):
     d, decs = _run(tmp_path, ScriptModel("reject"))
-    assert not [a for n, a in d.calls if n == "credit_set_limit"]   # every raise and every workout cut rejected
+    frozen = {r["borrower"] for r in decs if any(c["name"] == "red_freeze" for c in r.get("checks") or [])}
+    # every raise and workout cut was rejected; only the code's freeze of a borrower with a warning sign went out
+    assert not [a for n, a in d.calls if n == "credit_set_limit" and a["borrower"] not in frozen]
     assert decs and all(r["review"]["verdict"] == "reject" for r in decs)
     raised = [r for r in decs if r["proposed_by"] == "model"]
     assert raised and all(r["proposed_limit"] > r["old_limit"] and r["final_limit"] == round(r["old_limit"])

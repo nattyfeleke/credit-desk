@@ -1,0 +1,42 @@
+{
+ "n": 7,
+ "kind": "practice",
+ "run_id": "01a2cecd-9813-7418-a628-e69d4ca1d5db",
+ "title": "v5 receipts-gated growth, red freeze, staged request, code visits",
+ "link": "https://simhours.10academy.org/play/runs/01a2cecd-9813-7418-a628-e69d4ca1d5db",
+ "commit": "501b5a0",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Drawn growth counts as a need only while receipts grow too",
+  "Warning signs from the closed files rate red: freeze at drawn (room back to the desk) and register security early",
+  "Staged request (a tenth, then steps) for a borrower asking to sell to new buyers; a coffee exporter with the buyer's advance is protected",
+  "Officer visits planned in code: every borrower once, then the one seen longest ago",
+  "MCP requests have a hard deadline; a refused token is retried on fresh sessions"
+ ],
+ "learned": [
+  "5 stopped: B02, B05, B10 in weeks 7-8, B01 week 10, B03 week 15",
+  "Visits now cover every borrower by week 5; both failing wholesalers showed their warning signs (weeks 3 and 4) and were frozen",
+  "The staged request never triggered: the borrower files were model summaries that dropped 'hire trucks and sell to small builders'; files are now kept word for word",
+  "B05 (civil works, approved certificates) was rated red on falling receipts, asked for security and cut to drawn: it stopped in week 7, while B04 (same type, held) was repaid in full once the bureau paid in week 9",
+  "B03 (metal works) was frozen by the code on receipt noise alone, then starved and stopped after the quarter",
+  "The desk was over its funds from week 1 to week 13: no raise went through all quarter",
+  "Week 1: token refused after the desk opened, even on fresh sessions for 50 s; redone by hand ~4 min later"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "errors.log",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}

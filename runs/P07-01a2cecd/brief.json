@@ -1,0 +1,14 @@
+{
+ "goal": {
+  "text": "Leave the bank with the most valuable book you can.",
+  "measure": "The value of the book 13 weeks after the quarter closes."
+ },
+ "brief": "Run the desk for 13 weeks. Open it with credit_open_desk, read the handbook with credit_read_page, then the desk, the files and the statements.",
+ "run_id": "01a2cecd-9813-7418-a628-e69d4ca1d5db",
+ "products": [
+  "business-loans"
+ ],
+ "client_name": "Business credit desk",
+ "virtual_now": "2026-12-28T06:01:00Z",
+ "owner_brief_id": "handbook"
+}

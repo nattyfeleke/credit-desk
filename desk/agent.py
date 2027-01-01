@@ -45,7 +45,7 @@ RUNWAY, RUNWAY_END = 3, 8  # weeks of drawn growth a limit must cover; from week
 def plan_visits(week: int, book: dict, bands: dict, visited: dict, warned: dict, files: dict) -> list[tuple[str, str]]:
     """The officer's two visits, planned in code (practice run 01a2ce99: the model sent the officer to one
     borrower 9 times and never to three others, and a warning sign it would have seen came in week 10).
-    Every borrower is seen once first, those asking for money first, then the largest; after that the one
+    Every borrower is seen once first, the largest exposures first; after that the one
     seen longest ago, weak records first. A borrower already showing a warning sign is not visited again
     (the sign stays on its file), and no one is visited two weeks running while others wait."""
     def last(k: str) -> int | None:
@@ -59,7 +59,7 @@ def plan_visits(week: int, book: dict, bands: dict, visited: dict, warned: dict,
     def score(k: str) -> tuple:
         l = last(k)
         unseen = l is None
-        return (k not in warned, unseen, asks(k) if unseen else 0,
+        return (k not in warned, unseen, max(book[k]["drawn"], book[k].get("limit", 0)) if unseen else 0,
                 0 if unseen else week - l, {"red": 2, "amber": 1, "green": 0}[bands.get(k, "green")], book[k]["drawn"])
     live = [k for k in book if not book[k].get("stopped")]
     order = sorted(live, key=score, reverse=True)
@@ -225,6 +225,9 @@ class DeskAgent:
                 feats[bid]["protect"] = "asks for money to reach new buyers: a tenth first, then steps (closed file 2)"
             if re.search(r"buyer'?s advance", past, re.I) and not re.search(r"no advance", past, re.I):
                 feats[bid]["protect"] = "signed contract and the buyer's advance seen in the bank: fund its lots"
+            if re.search(r"approved certificates", past, re.I) and not policy.WARN_SIGNS.search(past):
+                feats[bid]["protect"] = ("the bureau has approved its certificates: carry it until the bureau pays "
+                                         "(closed file 6: frozen at drawn, it stopped two weeks before the money came)")
             feats[bid]["new_spend"] = any(re.search(r"truck|van|driver|transport|vehicle|deliver", w, re.I)
                                           for r in rows[-3:] for w in (r.get("who") or []))
             if not b.get("stopped"):
@@ -376,6 +379,17 @@ class DeskAgent:
         for bid, band in bands.items():
             d, old = decisions[bid], book[bid]["limit"]
             f = feats.get(bid, {})
+            if band == "red" and bid not in warned:
+                # red on the statement alone: hold. No raise, and no cut below its need either (practice run
+                # 01a2cecd: two borrowers frozen on receipt noise went over their limits and stopped)
+                if d["limit"] < old and d["limit"] < keep[bid]:
+                    new = min(old, keep[bid])
+                    rows.setdefault(bid, []).append({"name": "hold_red_records", "ok": False, "detail":
+                        f"rated red on its statement only, with no warning sign seen: held, not cut under its need "
+                        f"{keep[bid]}; asked {d['limit']:.0f} -> {new:.0f}"})
+                    d["limit"] = new
+                d["security"] = False
+                continue
             if band == "red":
                 drawn = book[bid]["drawn"]
                 if d["limit"] > drawn and old > drawn:   # no new money: unused room back to the desk, not harsh

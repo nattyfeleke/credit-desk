@@ -122,7 +122,7 @@ BAD_WORDS = re.compile(r"thin|late|arrear|below|unpaid|bounced|returned|closed|e
 # signs the closed files tie to a stop, whatever else the officer saw (a full yard does not cancel them)
 WARN_SIGNS = re.compile(r"fewer \w+ than|tills? (?:are |is )?closed|moved to another office|paid nothing|"
                         r"pays? no one|cash withdrawn|withdrawn at head office|matching sums|no advance|"
-                        r"isn'?t countersigned|not countersigned|weeks'? credit", re.I)
+                        r"isn'?t countersigned|not countersigned|weeks'? credit|stock below", re.I)
 GOOD_WORDS = re.compile(r"match|healthy|busy|full|steady|growing|on time|as stated|good|strong", re.I)
 
 

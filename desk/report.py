@@ -111,11 +111,63 @@ def load_run(d: Path) -> dict:
         if pts:
             brier[win] = round(sum(pts) / len(pts), 3)
     state = json.loads((d / "state.json").read_text(encoding="utf-8")) if (d / "state.json").exists() else {}
+    book_est = estimate_book(d, desk_by_week, final_desk, recs)
     return {"dir": d.name, "meta": meta, "grade": grade, "borrowers": list(borrowers.values()), "grid": grid,
             "funds": funds, "decisions": decisions, "agents": {w: dict(c) for w, c in agents.items()},
             "checks": dict(checks), "visits": visits, "security": security, "outlooks": outlooks,
             "outcome": outcome, "events": events, "brier": brier,
-            "weeks_done": state.get("weeks_done", []), "harsh_log": state.get("harsh_log", [])}
+            "weeks_done": state.get("weeks_done", []), "harsh_log": state.get("harsh_log", []), "book": book_est}
+
+
+RECOVERY, SECURITY_BONUS = 0.30, 0.10
+
+
+def estimate_book(d: Path, desk_by_week: dict, final_desk: dict | None, recs: list[dict]) -> dict | None:
+    """The handbook's book value, estimated from what the run shows (thousand birr):
+    interest 0.35% a week on drawn (the 13 weeks seen, then the last week's drawn for 13 more weeks),
+    minus the loss on each borrower that stopped (drawn x (1 - recovery); recovery 30%, +10 points when
+    security was registered 2+ weeks before the stop), plus last year's worth of each borrower still
+    trading, minus half of what is owed above the limit at the valuation. Recovery is a guess (the closed
+    files show 15-46%); the figure compares runs, it is not the grader's number."""
+    if not final_desk:
+        return None
+    try:
+        files = json.loads((d / "files.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        files = {}
+    worth_ly = {k: float((_unwrap(v) or {}).get("valued_last_year") or 0) for k, v in files.items()}
+    stop_week = {}
+    for e in final_desk.get("events") or []:
+        parts = str(e).split("|")
+        if len(parts) >= 3 and "stopped" in parts[2]:
+            stop_week[parts[1]] = int(parts[0])
+    sec_week = {}
+    for r in recs:
+        if r.get("type") == "security" and not r.get("deferred"):
+            sec_week.setdefault(r["borrower"], r["week"])
+    interest = sum(0.0035 * max(0.0, float(b.get("drawn") or 0)) for r in desk_by_week.values()
+                   for b in r["borrowers"] if "stopped" not in (b.get("status") or "") and "left" not in (b.get("status") or ""))
+    loss = worth = over = 0.0
+    rows = []
+    for b in final_desk["borrowers"]:
+        bid, st, drawn, lim = b["id"], b.get("status") or "", float(b.get("drawn") or 0), float(b.get("limit") or 0)
+        if "stopped" in st:
+            sw = stop_week.get(bid, 13)
+            rec = RECOVERY + (SECURITY_BONUS if bid in sec_week and sec_week[bid] <= sw - 2 else 0)
+            l = max(0.0, drawn) * (1 - rec)
+            loss += l
+            rows.append({"id": bid, "status": st, "value": round(-l), "note": f"loss at {rec:.0%} recovery, stopped week {sw}"})
+        elif "left" in st:
+            rows.append({"id": bid, "status": st, "value": 0, "note": "repaid and left"})
+        else:
+            interest += 0.0035 * max(0.0, drawn) * 13
+            w = worth_ly.get(bid, 0.0)
+            o = 0.5 * max(0.0, drawn - lim)
+            worth += w
+            over += o
+            rows.append({"id": bid, "status": st, "value": round(w - o), "note": f"worth {w:.0f}" + (f", half of {drawn - lim:.0f} over the limit" if o else "")})
+    return {"value": round(interest - loss + worth - over), "interest": round(interest), "loss": round(loss),
+            "worth": round(worth), "over_limit_half": round(over), "rows": rows}
 
 
 def build() -> Path:
@@ -195,9 +247,9 @@ function trend(){
 }
 
 function stopTrend(){
-  return `<table><tr><th>Run</th><th>Version</th><th>Stopped</th><th>Left</th><th>Score</th></tr>${RUNS.map(r=>{
+  return `<table><tr><th>Run</th><th>Version</th><th>Stopped</th><th>Left</th><th>Est. book value</th><th>Score</th></tr>${RUNS.map(r=>{
     const st=Object.values(r.outcome).filter(o=>(o.status||'').includes('stopped')).length, lf=Object.values(r.outcome).filter(o=>(o.status||'').includes('left')).length;
-    return `<tr><td>${r.meta.kind==='practice'?'P':'G'}${String(r.meta.n).padStart(2,'0')}</td><td>${esc(r.meta.commit||'')}</td><td>${st} of ${r.borrowers.length}</td><td>${lf}</td><td>${r.meta.score??'–'}</td></tr>`}).join('')}</table>`;
+    return `<tr><td>${r.meta.kind==='practice'?'P':'G'}${String(r.meta.n).padStart(2,'0')}</td><td>${esc(r.meta.commit||'')}</td><td>${st} of ${r.borrowers.length}</td><td>${lf}</td><td>${r.book?fmt(r.book.value):'–'}</td><td>${r.meta.score??'–'}</td></tr>`}).join('')}</table>`;
 }
 function spark(R,b){
   const ws=[...Array(13)].map((_,i)=>i+1).filter(w=>R.grid[b][w]); if(!ws.length) return "";
@@ -218,6 +270,7 @@ function show(i){
   const weeks=[...Array(13)].map((_,k)=>k+1);
   let h=`<div class="cards">
    <div class="card"><div class="muted">Score</div><div class="big">${m.score??'–'}</div><div class="muted">${esc(cases?cases.detail:'')}</div></div>
+   <div class="card"><div class="muted">Est. book value</div><div class="big">${R.book?fmt(R.book.value):'–'}</div><div class="muted">${R.book?`interest ${fmt(R.book.interest)} − losses ${fmt(R.book.loss)} + worth ${fmt(R.book.worth)} − over-limit ${fmt(R.book.over_limit_half)}`:''}</div></div>
    <div class="card"><div class="muted">Stopped trading</div><div class="big ${stopped.length?'no':'ok'}">${stopped.length}</div><div class="muted">${stopped.join(', ')||'none'}</div></div>
    <div class="card"><div class="muted">Left the bank</div><div class="big">${left.length}</div><div class="muted">${left.join(', ')||'none'}</div></div>
    <div class="card"><div class="muted">Security registered</div><div class="big">${sec}</div><div class="muted">harsh steps logged: ${R.harsh_log.length}</div></div>
@@ -254,6 +307,7 @@ function show(i){
   h+=`</table></div><div><h2>Outlooks beside what happened</h2><table><tr><th>Borrower</th><th>W2</th><th>W6</th><th>W10</th><th>Outcome</th></tr>`;
   for(const b of R.borrowers){ const o=R.outlooks[b.id]||{}; h+=`<tr><td>${b.id}</td><td>${o['2']??'–'}%</td><td>${o['6']??'–'}%</td><td>${o['10']??'–'}%</td><td>${R.outcome[b.id]?statusTag(R.outcome[b.id].status):'–'}</td></tr>`;}
   h+=`</table><h3>Desk events</h3>${R.events.length?R.events.map(e=>`<div>${esc(e)}</div>`).join(''):'<div class="muted">none recorded</div>'}
+   <h3>Estimated book value, by borrower</h3>${R.book?`<table><tr><th>Borrower</th><th>Value</th><th>How</th></tr>${R.book.rows.map(x=>`<tr><td>${x.id}</td><td>${fmt(x.value)}</td><td class="muted">${esc(x.note)}</td></tr>`).join('')}</table><div class="muted" style="font-size:12px">Handbook formula; recovery assumed 30% (+10 points with security 2+ weeks before the stop). For comparing runs, not the grader's figure.</div>`:'<div class="muted">no valuation seen</div>'}
    <h3>Graded cases</h3>${(g.cases||[]).length?(g.cases.map(c=>`<span class="tag">${esc(c.case)}: ${esc(c.reason)}</span>`).join('')):'<div class="muted">no misses listed</div>'}</div></div>`;
   $("#main").innerHTML=h; closeD();
 }
