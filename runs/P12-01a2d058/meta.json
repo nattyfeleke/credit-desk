@@ -1,0 +1,33 @@
+{
+ "n": 12,
+ "kind": "practice",
+ "run_id": "01a2d058-2567-71d2-b633-60553199f072",
+ "title": "P12: unused room moves to need",
+ "link": "https://simhours.10academy.org/play/runs/01a2d058-2567-71d2-b633-60553199f072",
+ "commit": "d4e821e",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Over its funds, unused room trimmed from records-only red and <85%-use borrowers"
+ ],
+ "learned": [
+  "0 of 14: the model raised seven borrowers in week 2 on steady receipts, two with warning signs seen that week; the desk was out of funds from week 2",
+  "P11 (49) made almost no moves in weeks 1-2: early restraint was right"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "errors.log",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}
