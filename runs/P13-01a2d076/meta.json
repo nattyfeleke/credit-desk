@@ -1,0 +1,33 @@
+{
+ "n": 13,
+ "kind": "practice",
+ "run_id": "01a2d076-291a-74f5-b729-b47118b04e4a",
+ "title": "P13: week 1 fixed, season from last year's low",
+ "link": "https://simhours.10academy.org/play/runs/01a2d076-291a-74f5-b729-b47118b04e4a",
+ "commit": "8c4ef6c",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "tools/list waits for the first tick (week 1 no longer refused)",
+  "Season measured from last year's low point, less this year's rise"
+ ],
+ "learned": [
+  "63, best so far: weeks 1-9 correct, 10-13 and the end wrong",
+  "After three failing borrowers stopped (weeks 9-10) the desk was ~7,000 over funds; a repaying borrower kept 8,000 unused (25% cut cap and a season misread), while three survivors sat at their limits"
+ ],
+ "score": 63,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}

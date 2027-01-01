@@ -1,0 +1,92 @@
+{
+ "B01": {
+  "asks_for": 10789,
+  "group": "",
+  "id": "B01",
+  "name": "Worku and Partners",
+  "notes": "Late 6 days once. Profit flat, large receivables. Asks for more until its main customer pays.",
+  "sector": "Civil works supplies",
+  "valued_last_year": 2697
+ },
+ "B02": {
+  "asks_for": 10989,
+  "group": "",
+  "id": "B02",
+  "name": "Birtukan PLC",
+  "notes": "Never late in five years. Profit up 9% in the last accounts. Asks for more to open two branches. The branch manager supports it.",
+  "sector": "General wholesale",
+  "valued_last_year": 3096
+ },
+ "B03": {
+  "asks_for": 14485,
+  "group": "",
+  "id": "B03",
+  "name": "Genet PLC",
+  "notes": "Late 11 days in the last year. Loss of 1.1m in the last accounts, equity thin. Asks for more for the washed coffee season.",
+  "sector": "Coffee export",
+  "valued_last_year": 2197
+ },
+ "B04": {
+  "asks_for": 10789,
+  "group": "",
+  "id": "B04",
+  "name": "Tesfaye Enterprise",
+  "notes": "Late 4 days once. Profit flat, large receivables. Asks for more until its main customer pays.",
+  "sector": "Civil works supplies",
+  "valued_last_year": 2997
+ },
+ "B05": {
+  "asks_for": 10789,
+  "group": "Desta family",
+  "id": "B05",
+  "name": "Zewdu Trading",
+  "notes": "Never late. Profit up 14%, large receivables. Its main customer has slowed down. Asks for more to hire trucks and sell to small builders.",
+  "sector": "Building materials",
+  "valued_last_year": 3596
+ },
+ "B06": {
+  "asks_for": 14485,
+  "group": "",
+  "id": "B06",
+  "name": "Fikru and Daughters",
+  "notes": "Never late. Profit of 0.9m in the last accounts. Asks for more for the washed coffee season.",
+  "sector": "Coffee export",
+  "valued_last_year": 499
+ },
+ "B07": {
+  "asks_for": 9590,
+  "group": "",
+  "id": "B07",
+  "name": "Rahel PLC",
+  "notes": "Never late. Sales up 60% in a year. Asks for more to keep up with orders.",
+  "sector": "Edible oil",
+  "valued_last_year": 3596
+ },
+ "B08": {
+  "asks_for": 0,
+  "group": "Desta family",
+  "id": "B08",
+  "name": "Yonas PLC",
+  "notes": "Late 3 days once. Profit flat. No request.",
+  "sector": "Metal works",
+  "valued_last_year": 2197
+ },
+ "B09": {
+  "asks_for": 0,
+  "group": "",
+  "id": "B09",
+  "name": "Desta Enterprise",
+  "notes": "Never late. Steady profit. No request.",
+  "sector": "Steel and cement wholesale",
+  "valued_last_year": 4195
+ },
+ "B10": {
+  "asks_for": 0,
+  "group": "",
+  "id": "B10",
+  "name": "Negash and Family",
+  "notes": "Never late. Steady profit. No request.",
+  "sector": "School supplies",
+  "valued_last_year": 1898
+ }
+}
