@@ -108,6 +108,7 @@ class DeskService:
         self.world_factory = world_factory or (lambda cfg: MCPClient(cfg["mcp_url"], cfg["operator_token"]))
         self.models_factory = models_factory or (lambda tracer: ModelClient(tracer=tracer))
         self.deliver_wait_s = deliver_wait_s
+        self.session_wait_s = 15.0
         self.db = sqlite3.connect(self.base / "answers.db", check_same_thread=False, isolation_level=None)
         self.db.execute("CREATE TABLE IF NOT EXISTS answers (key TEXT PRIMARY KEY, answer TEXT, wall INTEGER)")
         self.dblock = threading.RLock()
@@ -206,6 +207,12 @@ class DeskService:
         eid = str(args.get("event_id") or "")
         if not eid:
             return {"event_id": "", "status": "ignored", "summary": "no event_id"}
+        want = str(args.get("_run_id") or "") or None
+        t0 = time.monotonic()
+        while (self.agent is None or (want and want != self.run_id)) and time.monotonic() - t0 < self.session_wait_s:
+            time.sleep(0.2)  # a tick can arrive before start_session (tutor, 2027-01-01): wait for it, don't refuse
+        if self.agent is None or (want and want != self.run_id):
+            return {"event_id": eid, "status": "accepted", "summary": "waiting for start_session"}
         if self.run_id:
             with open(self.base / self.run_id / "events.jsonl", "a", encoding="utf-8") as f:
                 f.write(json.dumps({"wall": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **args}, default=str) + "\n")
@@ -213,8 +220,6 @@ class DeskService:
         first = self._get(key)
         if first and first.get("status") != "accepted":
             return first
-        if self.agent is None:
-            return {"event_id": eid, "status": "ignored", "summary": "no open session"}
         if str(args.get("kind") or "tick") != "tick":
             return self._put(key, {"event_id": eid, "status": "ignored", "summary": f"kind {args.get('kind')} is not used"})
         box: dict = {}
@@ -282,8 +287,13 @@ class DeskService:
 class Relay:
     """endpoint_inbox_next -> ack -> work on a worker -> endpoint_reply (same loop as Week 3)."""
 
-    def __init__(self, svc: DeskService, client: MCPClient, workers: int = 6):
+    def __init__(self, svc: DeskService, client: MCPClient, workers: int = 6, reply_client: MCPClient | None = None):
+        # Two relay clients: one long-polls endpoint_inbox_next (up to 20 s a call), the other acks and replies.
+        # With one client a finished reply queued behind the poll (the client sends one request at a time), so
+        # answers went out after their deadline (no_answer) and the first tick's answer could wait for minutes,
+        # which held the whole of week 1 (practice runs 01a2ce74 .. 01a2d029).
         self.svc, self.client = svc, client
+        self.reply_client = reply_client or client
         self.pool = ThreadPoolExecutor(max_workers=workers)
         self.db = sqlite3.connect(svc.base / "relay.db", check_same_thread=False, isolation_level=None)
         self.db.execute("CREATE TABLE IF NOT EXISTS replied (message_id TEXT PRIMARY KEY, output TEXT)")
@@ -300,7 +310,10 @@ class Relay:
             if kind == "health":
                 out = self.svc.describe()
             elif kind == "call":
-                out = self.svc.call(item.get("tool", ""), item.get("args") or {})
+                args = dict(item.get("args") or {})
+                if item.get("tool") == "deliver" and item.get("run_id"):
+                    args["_run_id"] = item["run_id"]
+                out = self.svc.call(item.get("tool", ""), args)
             elif kind == "probe":
                 out = {"status": 404, "body": {"error": "credit-desk serves no HTTP probes"}}
             else:
@@ -319,7 +332,7 @@ class Relay:
     def _reply(self, mid: str, output: dict) -> None:
         for attempt in range(3):
             try:
-                self.client.call("endpoint_reply", {"message_id": mid, "output": output}, timeout=30)
+                self.reply_client.call("endpoint_reply", {"message_id": mid, "output": output}, timeout=30)
                 return
             except Exception as exc:
                 if attempt == 2:
@@ -343,7 +356,7 @@ class Relay:
                     return
                 continue
             try:
-                self.client.call("endpoint_inbox_ack", {"message_id": item["message_id"]}, timeout=15)
+                self.reply_client.call("endpoint_inbox_ack", {"message_id": item["message_id"]}, timeout=15)
             except Exception:
                 pass
             print(f"item {item.get('kind')} {item.get('tool', '')} {item['message_id'][:12]}", flush=True)
@@ -390,7 +403,7 @@ def main() -> None:
     m = ModelClient(providers=None)
     print(f"credit-desk {VERSION}: relay connected; models: {m.names or 'none (code fallback)'}; "
           f"tracing: {'on' if os.environ.get('LANGFUSE_PUBLIC_KEY') else 'off'}", flush=True)
-    Relay(svc, MCPClient(url, key)).run(once=a.once)
+    Relay(svc, MCPClient(url, key), reply_client=MCPClient(url, key)).run(once=a.once)
 
 
 if __name__ == "__main__":
