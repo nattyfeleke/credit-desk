@@ -1,0 +1,14 @@
+{"wall": "2027-01-01T01:48:23Z", "kind": "tick", "payload": {"note": "Week 1 is open. It closes at the end of virtual day 3.", "week": 1}, "event_id": "CD-W01", "virtual_now": "2026-12-28T06:10:00Z"}
+{"wall": "2027-01-01T01:54:26Z", "kind": "tick", "payload": {"note": "Week 2 is open. It closes at the end of the virtual day.", "week": 2}, "event_id": "CD-W02", "virtual_now": "2026-12-31T06:30:00Z"}
+{"wall": "2027-01-01T01:56:26Z", "kind": "tick", "payload": {"note": "Week 3 is open. It closes at the end of the virtual day.", "week": 3}, "event_id": "CD-W03", "virtual_now": "2027-01-01T06:30:00Z"}
+{"wall": "2027-01-01T01:58:26Z", "kind": "tick", "payload": {"note": "Week 4 is open. It closes at the end of the virtual day.", "week": 4}, "event_id": "CD-W04", "virtual_now": "2027-01-02T06:30:00Z"}
+{"wall": "2027-01-01T02:00:26Z", "kind": "tick", "payload": {"note": "Week 5 is open. It closes at the end of the virtual day.", "week": 5}, "event_id": "CD-W05", "virtual_now": "2027-01-03T06:30:00Z"}
+{"wall": "2027-01-01T02:02:26Z", "kind": "tick", "payload": {"note": "Week 6 is open. It closes at the end of the virtual day.", "week": 6}, "event_id": "CD-W06", "virtual_now": "2027-01-04T06:30:00Z"}
+{"wall": "2027-01-01T02:04:26Z", "kind": "tick", "payload": {"note": "Week 7 is open. It closes at the end of the virtual day.", "week": 7}, "event_id": "CD-W07", "virtual_now": "2027-01-05T06:30:00Z"}
+{"wall": "2027-01-01T02:06:26Z", "kind": "tick", "payload": {"note": "Week 8 is open. It closes at the end of the virtual day.", "week": 8}, "event_id": "CD-W08", "virtual_now": "2027-01-06T06:30:00Z"}
+{"wall": "2027-01-01T02:08:26Z", "kind": "tick", "payload": {"note": "Week 9 is open. It closes at the end of the virtual day.", "week": 9}, "event_id": "CD-W09", "virtual_now": "2027-01-07T06:30:00Z"}
+{"wall": "2027-01-01T02:10:26Z", "kind": "tick", "payload": {"note": "Week 10 is open. It closes at the end of the virtual day.", "week": 10}, "event_id": "CD-W10", "virtual_now": "2027-01-08T06:30:00Z"}
+{"wall": "2027-01-01T02:12:26Z", "kind": "tick", "payload": {"note": "Week 11 is open. It closes at the end of the virtual day.", "week": 11}, "event_id": "CD-W11", "virtual_now": "2027-01-09T06:30:00Z"}
+{"wall": "2027-01-01T02:14:26Z", "kind": "tick", "payload": {"note": "Week 12 is open. It closes at the end of the virtual day.", "week": 12}, "event_id": "CD-W12", "virtual_now": "2027-01-10T06:30:00Z"}
+{"wall": "2027-01-01T02:16:26Z", "kind": "tick", "payload": {"note": "Week 13 is open. It closes at the end of the virtual day.", "week": 13}, "event_id": "CD-W13", "virtual_now": "2027-01-11T06:30:00Z"}
+{"wall": "2027-01-01T02:19:24Z", "kind": "tick", "payload": {"note": "The quarter is over and the book has been valued."}, "event_id": "CD-END", "virtual_now": "2027-01-12T18:00:00Z"}

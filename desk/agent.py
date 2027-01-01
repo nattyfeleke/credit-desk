@@ -720,13 +720,36 @@ class DeskAgent:
                     pass
         return counts
 
+    def _calibrate(self, bid: str, b: dict, pct: float) -> float:
+        """The filed chance of a stop, set by the evidence the desk has (practice runs 01a2ce74..01a2ceef: every
+        borrower with a warning sign stopped, every protected one survived, the request to reach new buyers
+        stopped each time it was not funded, and weeks over the limit run out at five)."""
+        raw = b.get("raw") or {}
+        if b.get("stopped") or "stopped" in str(raw.get("status", "")):
+            return 99
+        over = num(raw.get("weeks_over_limit"), 0) or 0
+        past = " ".join(self.state["visits"].get(bid, []))
+        fnote = str(self.state["files"].get(bid, ""))
+        if bid in self.state.get("warned", {}):
+            return max(pct, 90)
+        if over >= 2:
+            return max(pct, 60 + 8 * over)
+        protected = re.search(r"approved certificates|buyer'?s advance", past, re.I) and not policy.WARN_SIGNS.search(past)
+        if protected:
+            return min(pct, 10)
+        if re.search(r"sell to small|small builders|small shops", fnote, re.I):
+            return max(pct, 60)
+        if over >= 1 or (num(raw.get("suppliers_waiting"), 0) or 0) > 0:
+            return min(max(pct, 25), 60)
+        return min(pct, 15)
+
     def _outlooks(self, week: int, book: dict, decisions: dict) -> bool:
         due = [w for w in OUTLOOK_WEEKS if w <= week and str(w) not in self.state.get("outlook_windows", {})]
         if not due or week > max(due) + 1:
             return False
         window = max(due)
         lo, hi = self.knobs["outlook_floor"], self.knobs["outlook_ceiling"]
-        pcts = {bid: int(min(hi, max(lo, num(decisions[bid].get("outlook_pct"), self._base(b)))))
+        pcts = {bid: int(min(hi, max(lo, self._calibrate(bid, b, num(decisions[bid].get("outlook_pct"), self._base(b))))))
                 for bid, b in book.items()}
         props = self.tools.props("credit_file_outlook")
         key = self.tools.key(self.run_id, "outlook", window)

@@ -1,0 +1,39 @@
+{
+ "n": 8,
+ "kind": "practice",
+ "run_id": "01a2ceef-0cd2-721b-929b-4114ad46a3b8",
+ "title": "v6 security only on warning signs, approved certificates protected",
+ "link": "https://simhours.10academy.org/play/runs/01a2ceef-0cd2-721b-929b-4114ad46a3b8",
+ "commit": "ae94ab7",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Red freeze and early security only for borrowers with a warning sign; red on the statement alone is held (no raise, no cut under need)",
+  "Approved certificates protect a civil-works borrower until the bureau pays",
+  "Borrower files kept word for word; first visits go to the largest exposures",
+  "Refused token: fresh sessions for up to 5.5 minutes"
+ ],
+ "learned": [
+  "Best run so far: 4 stopped, all in week 8 (the two failing wholesalers, the civil works borrower with the uncountersigned certificate, building materials); 6 survived",
+  "Both wholesalers were seen in week 2, frozen at drawn and asked for security at once; they did not leave, but security was registered 6 weeks before the stop",
+  "The approved-certificates borrower (B03) was carried and repaid in full once the bureau paid; the seasonal borrower survived",
+  "Free funds were negative from week 2 to 13: the staged raise for building materials and room for coffee lots never went through",
+  "Week 1 lost: fresh sessions were refused for 5.5 minutes, then the week-2 tick worked at once; every failed week 1 followed opening the desk during start_session"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "errors.log",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}
