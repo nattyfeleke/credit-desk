@@ -39,6 +39,10 @@ OUTLOOK_WEEKS = (2, 6, 10)
 
 
 SEASON_AHEAD = 5  # weeks of last year's seasonal rise a limit is set ahead for
+# free_funds takes room only from borrowers using less than this. At 0.85 it took a tenth of the metal works'
+# limit in weeks 1-2 (80% used) and the metal works later needed all of it: of the 19 runs P05-P23 it stopped in
+# 7 of the 13 where it was cut by more than 2% before week 13, and in none of the 6 where it was not
+SLACK_USE = 0.75
 RUNWAY, RUNWAY_END = 3, 8  # weeks of drawn growth a limit must cover; from week 12 the book runs on unattended
 
 
@@ -440,7 +444,7 @@ class DeskAgent:
             # unused room moves to the borrowers that need it: low-use borrowers, and records-only red ones
             # (held at what they will need, never below drawn, so not a harsh step)
             slack = sorted((k for k, band in bands.items() if (band != "red" or k not in warned)
-                            and book[k]["limit"] > 0 and book[k]["drawn"] / book[k]["limit"] < 0.85
+                            and book[k]["limit"] > 0 and book[k]["drawn"] / book[k]["limit"] < SLACK_USE
                             and decisions[k]["limit"] <= book[k]["limit"]),
                            key=lambda k: (bands[k] != "red", book[k]["drawn"] / book[k]["limit"]))
             for k in slack:

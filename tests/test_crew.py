@@ -216,3 +216,19 @@ def test_red_freeze_security_and_staged_request(tmp_path):
     a._keep_fed(book, dec, Caps(funds=50_000), {"W": {**ok, "staged_request": True, "new_spend": True}, "R": dict(ok)},
                 {}, week=2)
     assert dec["W"]["limit"] == 9050                       # then a quarter more: the account shows trucks
+
+
+def test_free_funds_leaves_a_well_used_limit_alone(tmp_path):
+    """Practice run 01a2d34a: the metal works (80% used) was trimmed in week 1 to fund others and stopped in week 16."""
+    from desk.checks import Caps
+    d = FakeDesk()
+    a = DeskAgent("r", tmp_path, DeskTools(d, tmp_path), ready_wait_s=0)
+    flat = {"util": 0.5, "credits_change": 0.0, "credit_falls_in_a_row": 0, "swing": 0.1, "drawn_growth": 0}
+    book = {"SHORT": {"limit": 5000, "drawn": 5000, "group": None},
+            "USED": {"limit": 5980, "drawn": 4806, "group": None},     # 80% used: not touched
+            "IDLE": {"limit": 6000, "drawn": 2000, "group": None}}     # a third used: gives the room
+    dec = {k: {"limit": v["limit"]} for k, v in book.items()}
+    feats = {k: dict(flat) for k in book}
+    feats["SHORT"]["suppliers_waiting"] = 500
+    a._keep_fed(book, dec, Caps(funds=20_000, free=0.0), feats, {}, week=1)
+    assert dec["SHORT"]["limit"] > 5000 and dec["USED"]["limit"] == 5980 and dec["IDLE"]["limit"] < 6000
