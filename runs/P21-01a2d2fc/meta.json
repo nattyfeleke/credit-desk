@@ -1,0 +1,31 @@
+{
+ "n": 21,
+ "kind": "practice",
+ "run_id": "01a2d2fc-2fe9-7782-9ba6-197591cde671",
+ "title": "P21: graded build + late-week room release",
+ "link": "https://simhours.10academy.org/play/runs/01a2d2fc-2fe9-7782-9ba6-197591cde671",
+ "commit": "39b5afb",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "From week 9 only: unused room above drawn back at once; season rise needs its low before its peak"
+ ],
+ "learned": [
+  "0 of 14 in a new world (funds 64,073): weeks 1-8 ran the same code that scored 56 in P20 and were all wrong, so the world decides it"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}

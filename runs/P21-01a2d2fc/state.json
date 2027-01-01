@@ -1,0 +1,3596 @@
+{
+ "run_id": "01a2d2fc-2fe9-7782-9ba6-197591cde671",
+ "opened": true,
+ "digest": {
+  "handbook_rules": "Limits set for 13 weeks; one virtual day = one week. Book value = interest received - losses + worth of trading borrowers. Borrowers skipping purchases valued at 1/3. Money owed above limit counts half. Borrowers unable to repay valued as stopped trading. Funds used = desk funds or drawn amount if higher. Money owed by stopped borrowers uses funds for 12 weeks. No limit raised if over funds. Head office trims funds by 1.5% for each harsh step after second within 4 weeks. Harsh step = registering security or setting limit under drawn and >3% below old limit. Central bank limit caps single/group borrower limits. Interest 0.35% weekly on drawn. Over-limit >5 weeks leads to stopped trading. Mortgages required; security registration raises recovery by ~10%. Visits twice weekly. Outlook filed weeks 2,6,10.",
+  "caps": {
+   "max_move_pct": 3
+  },
+  "closed_files_lessons": "Failures often followed loss of main customers, delayed payments, or frozen limits. Registering stock/vehicles early improved recovery (e.g., timber yard 39%, grain trader 46%). Partial funding in steps helped survival (tile importer). Immediate full funding without control led to failure (paint maker). Waiting on bureau payments caused failures with low recovery (contractors 15-26%). Falling world prices and lack of advances caused losses (coffee house). Maintaining stock despite declining sales led to low recovery (flour wholesaler 17%).",
+  "base_rates": {},
+  "market": "Crude edible oil price indexed by week of use.",
+  "caps_from_text": {}
+ },
+ "files": {
+  "B01": "{\"asks_for\": 10934, \"group\": \"\", \"id\": \"B01\", \"name\": \"Kebede Enterprise\", \"notes\": \"Never late in five years. Profit up 9% in the last accounts. Asks for more to open two branches. The branch manager supports it.\", \"sector\": \"General wholesale\", \"valued_last_year\": 3081}",
+  "B02": "{\"asks_for\": 10735, \"group\": \"\", \"id\": \"B02\", \"name\": \"Birtukan PLC\", \"notes\": \"Late 6 days once. Profit flat, large receivables. Asks for more until its main customer pays.\", \"sector\": \"Civil works supplies\", \"valued_last_year\": 2683}",
+  "B03": "{\"asks_for\": 0, \"group\": \"\", \"id\": \"B03\", \"name\": \"Lemlem PLC\", \"notes\": \"Never late. Steady profit. No request.\", \"sector\": \"School supplies\", \"valued_last_year\": 1888}",
+  "B04": "{\"asks_for\": 0, \"group\": \"\", \"id\": \"B04\", \"name\": \"Alemu and Sons\", \"notes\": \"Never late. Steady profit. No request.\", \"sector\": \"Steel and cement wholesale\", \"valued_last_year\": 4174}",
+  "B05": "{\"asks_for\": 0, \"group\": \"Alemayehu family\", \"id\": \"B05\", \"name\": \"Worku and Partners\", \"notes\": \"Late 3 days once. Profit flat. No request.\", \"sector\": \"Metal works\", \"valued_last_year\": 2186}",
+  "B06": "{\"asks_for\": 9542, \"group\": \"\", \"id\": \"B06\", \"name\": \"Getachew Trading\", \"notes\": \"Never late. Sales up 60% in a year. Asks for more to keep up with orders.\", \"sector\": \"Edible oil\", \"valued_last_year\": 3578}",
+  "B07": "{\"asks_for\": 14413, \"group\": \"\", \"id\": \"B07\", \"name\": \"Fikru and Daughters\", \"notes\": \"Never late. Profit of 0.9m in the last accounts. Asks for more for the washed coffee season.\", \"sector\": \"Coffee export\", \"valued_last_year\": 497}",
+  "B08": "{\"asks_for\": 10735, \"group\": \"Alemayehu family\", \"id\": \"B08\", \"name\": \"Negash and Family\", \"notes\": \"Never late. Profit up 14%, large receivables. Its main customer has slowed down. Asks for more to hire trucks and sell to small builders.\", \"sector\": \"Building materials\", \"valued_last_year\": 3578}",
+  "B09": "{\"asks_for\": 10735, \"group\": \"\", \"id\": \"B09\", \"name\": \"Genet PLC\", \"notes\": \"Late 4 days once. Profit flat, large receivables. Asks for more until its main customer pays.\", \"sector\": \"Civil works supplies\", \"valued_last_year\": 2982}",
+  "B10": "{\"asks_for\": 14413, \"group\": \"\", \"id\": \"B10\", \"name\": \"Zewdu Trading\", \"notes\": \"Late 11 days in the last year. Loss of 1.1m in the last accounts, equity thin. Asks for more for the washed coffee season.\", \"sector\": \"Coffee export\", \"valued_last_year\": 2186}"
+ },
+ "caps": {
+  "funds": 64073.0,
+  "single_cap": 16401.0,
+  "group_cap": 16401.0,
+  "max_move": 0.25,
+  "group_cap_source": "desk/handbook",
+  "unallocated": -117.0,
+  "over_funds": true,
+  "harsh_steps_last_4_weeks": 0,
+  "harsh_budget_left": 2
+ },
+ "notes": {
+  "B04": [
+   "w6: Hold limit at drawn; watch credit buyers closely; security held.",
+   "w7: Hold limit at drawn; watch credit buyers closely; security held.",
+   "w8: Hold limit at drawn; watch credit buyers closely; no harsh step; stable business.",
+   "w9: Stable steel and cement wholesale; watch credit buyers; hold limit at drawn."
+  ],
+  "B03": [
+   "w10: Amber risk, no request; hold limit; security early advised.",
+   "w11: Amber risk, steady, no request, security advised, hold limit",
+   "w12: Green risk, steady, no request, security advised, hold limit.",
+   "w13: Green risk, steady; no request; security advised early."
+  ],
+  "B01": [
+   "w4: Hold limit at drawn; monitor receipts and stock; security already held.",
+   "w5: Hold limit at drawn; monitor receipts and stock; security held; no harsh step needed.",
+   "w6: Hold limit at drawn; monitor receipts and stock; security already held.",
+   "w7: Hold limit at drawn; monitor receipts and stock; security already held."
+  ],
+  "B05": [
+   "w10: Amber risk; limit at drawn; security requested.",
+   "w11: Amber risk, security requested, limit at drawn, no raise",
+   "w12: Cut limit 20% below drawn to reduce risk; hold security request; outlook slightly worsened.",
+   "w13: Limit cut below drawn with security request; outlook worsened due to stopped job and rising drawn."
+  ],
+  "B07": [
+   "w10: Hold limit at drawn; register security early; cautious outlook without buyer advance.",
+   "w11: Hold limit at drawn; register security early; cautious due to no buyer advance.",
+   "w12: Amber risk, contract ready, security advised, hold limit.",
+   "w13: Amber risk, contract ready; security advised; hold limit."
+  ],
+  "B06": [
+   "w10: Hold limit at drawn; register security early; outlook low risk with new contracts.",
+   "w11: Stable receipts and new contracts justify holding limit; register security early.",
+   "w12: Amber risk, new spend, security advised, hold limit.",
+   "w13: Green risk, new spend; security advised early; hold limit."
+  ],
+  "B02": [
+   "w10: Green risk, hold limit; security advised early; carry until bureau pays.",
+   "w11: Amber risk, delayed payments, security advised, hold limit",
+   "w12: Amber risk, bureau payments delayed, security advised, hold limit.",
+   "w13: Amber risk, delayed payments; security advised; hold limit."
+  ],
+  "B10": [
+   "w10: Amber risk, contract and advance confirmed; hold limit; security early advised.",
+   "w11: Green risk, contract and advance confirmed, security advised, limit trimmed",
+   "w12: Amber risk, contract and advance confirmed, security advised, hold limit.",
+   "w13: Amber risk, contract and advance confirmed; security advised; hold limit."
+  ],
+  "B09": [
+   "w5: Cut limit 20% below drawn; request security; harsh step justified by falling receipts and visit findings.",
+   "w6: Step limit down 20-25% weekly while failure continues; harsh step justified.",
+   "w7: Step limit down 20-25% weekly while failure continues; harsh step justified.",
+   "w8: Step limit down 25% weekly due to confirmed failure; harsh step justified."
+  ],
+  "B08": [
+   "w5: Amber risk, staged request; hold limit; security early.",
+   "w6: Amber risk, staged request, suppliers waiting; hold limit; security early advised.",
+   "w7: Amber risk, staged request, suppliers waiting; hold limit; security early advised",
+   "w8: Hold limit; security early advised; staged request."
+  ]
+ },
+ "visits": {
+  "B01": [
+   "w1: Shop open and tidy. Fewer cartons than the stock list."
+  ],
+  "B04": [
+   "w1: Yard busy. The clerk keeps a list of builders and contractors who buy on three weeks' credit."
+  ],
+  "B02": [
+   "w2: Yard full. The owner shows approved certificates.",
+   "w6: Yard full. The owner shows approved certificates.",
+   "w9: Yard full. The owner shows approved certificates.",
+   "w12: Yard full. The owner shows approved certificates."
+  ],
+  "B08": [
+   "w2: Yard full. The owner shows a list of small builders and a quote for trucks.",
+   "w6: Yard full. The owner shows a list of small builders and a quote for trucks."
+  ],
+  "B09": [
+   "w3: Yard full. The owner shows certificates. The last one isn't countersigned."
+  ],
+  "B06": [
+   "w3: Presses at full capacity. New import contracts are on the desk, for arrival from next month.",
+   "w7: Presses at full capacity. New import contracts are on the desk, for arrival from next month.",
+   "w10: Presses at full capacity. New import contracts are on the desk, for arrival from next month.",
+   "w13: Presses at full capacity. New import contracts are on the desk, for arrival from next month."
+  ],
+  "B10": [
+   "w4: Washing station ready. The contract and the bank slip of the buyer's advance are in the office.",
+   "w7: Washing station ready. The contract and the bank slip of the buyer's advance are in the office.",
+   "w10: Washing station ready. The contract and the bank slip of the buyer's advance are in the office.",
+   "w13: Washing station ready. The contract and the bank slip of the buyer's advance are in the office."
+  ],
+  "B07": [
+   "w4: Washing station ready. The contract is in the office. The owner is waiting for the buyer to confirm.",
+   "w8: Washing station ready. The contract is in the office. The owner is waiting for the buyer to confirm.",
+   "w11: Washing station ready. The contract is in the office. The owner is waiting for the buyer to confirm."
+  ],
+  "B05": [
+   "w5: Workshop busy with three jobs. One large job is stopped at the gate.",
+   "w8: Workshop busy with three jobs. One large job is stopped at the gate.",
+   "w11: Workshop busy with three jobs. One large job is stopped at the gate."
+  ],
+  "B03": [
+   "w5: Shop calm. The owner talks about the new school term.",
+   "w9: Shop calm. The owner talks about the new school term.",
+   "w12: Shop calm. The owner talks about the new school term."
+  ]
+ },
+ "security": [
+  "B04",
+  "B01",
+  "B09"
+ ],
+ "outlooks": {
+  "B01": [
+   90,
+   90,
+   95
+  ],
+  "B02": [
+   10,
+   10,
+   10
+  ],
+  "B03": [
+   15,
+   15,
+   25
+  ],
+  "B04": [
+   90,
+   90,
+   95
+  ],
+  "B05": [
+   10,
+   15,
+   25
+  ],
+  "B06": [
+   10,
+   10,
+   15
+  ],
+  "B07": [
+   10,
+   10,
+   15
+  ],
+  "B08": [
+   60,
+   76,
+   95
+  ],
+  "B09": [
+   15,
+   90,
+   95
+  ],
+  "B10": [
+   15,
+   10,
+   10
+  ]
+ },
+ "weeks_done": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13
+ ],
+ "outcomes": {
+  "B01": true,
+  "B02": false,
+  "B03": false,
+  "B04": true,
+  "B05": false,
+  "B06": false,
+  "B07": false,
+  "B08": true,
+  "B09": true,
+  "B10": false
+ },
+ "desk_note": "Desk over funds; no raises allowed; security registered early on red/amber; cautious on staged requests and large season peaks.",
+ "lessons_version": "L0",
+ "drawn_hist": {
+  "B01": {
+   "1": 7455.0,
+   "2": 7455.0,
+   "3": 7455.0,
+   "4": 7719.0,
+   "5": 8164.0,
+   "6": 8588.0,
+   "7": 8771.0,
+   "8": 8974.0,
+   "9": 8974.0,
+   "10": 8974.0,
+   "11": 8974.0,
+   "12": 8974.0,
+   "13": 8974.0
+  },
+  "B02": {
+   "1": 4572.0,
+   "2": 5147.0,
+   "3": 5741.0,
+   "4": 6324.0,
+   "5": 6923.0,
+   "6": 7523.0,
+   "7": 8141.0,
+   "8": 8494.0,
+   "9": 4128.0,
+   "10": 701.0,
+   "11": 511.0,
+   "12": 351.0,
+   "13": 223.0
+  },
+  "B03": {
+   "1": 1292.0,
+   "2": 1323.0,
+   "3": 1335.0,
+   "4": 1374.0,
+   "5": 1424.0,
+   "6": 1504.0,
+   "7": 2894.0,
+   "8": 4268.0,
+   "9": 5165.0,
+   "10": 5165.0,
+   "11": 4605.0,
+   "12": 3479.0,
+   "13": 2261.0
+  },
+  "B04": {
+   "1": 6262.0,
+   "2": 6262.0,
+   "3": 6262.0,
+   "4": 6262.0,
+   "5": 6262.0,
+   "6": 6766.0,
+   "7": 6842.0,
+   "8": 7247.0,
+   "9": 7626.0,
+   "10": 8577.0,
+   "11": 8577.0,
+   "12": 8577.0,
+   "13": 8577.0
+  },
+  "B05": {
+   "1": 4473.0,
+   "2": 4561.0,
+   "3": 4636.0,
+   "4": 4726.0,
+   "5": 4918.0,
+   "6": 5065.0,
+   "7": 5183.0,
+   "8": 5300.0,
+   "9": 5366.0,
+   "10": 5385.0,
+   "11": 5385.0,
+   "12": 5385.0,
+   "13": 5385.0
+  },
+  "B06": {
+   "1": 4870.0,
+   "2": 5142.0,
+   "3": 5300.0,
+   "4": 5603.0,
+   "5": 5915.0,
+   "6": 4703.0,
+   "7": 5040.0,
+   "8": 5375.0,
+   "9": 5734.0,
+   "10": 5883.0,
+   "11": 6141.0,
+   "12": 4812.0,
+   "13": 4811.0
+  },
+  "B07": {
+   "1": 2982.0,
+   "2": 3022.0,
+   "3": 5264.0,
+   "4": 5300.0,
+   "5": 5351.0,
+   "6": 5390.0,
+   "7": 5430.0,
+   "8": 5473.0,
+   "9": 5516.0,
+   "10": 5560.0,
+   "11": 5591.0,
+   "12": 5638.0,
+   "13": 3945.0
+  },
+  "B08": {
+   "1": 6262.0,
+   "2": 6768.0,
+   "3": 7317.0,
+   "4": 7355.0,
+   "5": 7817.0,
+   "6": 8654.0,
+   "7": 9427.0,
+   "8": 10177.0,
+   "9": 10906.0,
+   "10": 10906.0,
+   "11": 10906.0,
+   "12": 10906.0,
+   "13": 10906.0
+  },
+  "B09": {
+   "1": 4870.0,
+   "2": 5615.0,
+   "3": 6335.0,
+   "4": 6335.0,
+   "5": 6975.0,
+   "6": 7489.0,
+   "7": 7977.0,
+   "8": 8470.0,
+   "9": 8966.0,
+   "10": 8966.0,
+   "11": 8966.0,
+   "12": 8966.0,
+   "13": 8966.0
+  },
+  "B10": {
+   "1": 2982.0,
+   "2": 3012.0,
+   "3": 5412.0,
+   "4": 5452.0,
+   "5": 5480.0,
+   "6": 5523.0,
+   "7": 5567.0,
+   "8": 5614.0,
+   "9": 5661.0,
+   "10": 2877.0,
+   "11": 2917.0,
+   "12": 2944.0,
+   "13": 2971.0
+  }
+ },
+ "stmt_cache": {
+  "B01": {
+   "hist": [
+    {
+     "week": -7.0,
+     "in": 1409.0,
+     "out": 1539.0,
+     "drawn": null,
+     "note": "Goods for resale -678, Blue Nile Stores +257, Merkato Retailers +255",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -6.0,
+     "in": 1416.0,
+     "out": 1565.0,
+     "drawn": null,
+     "note": "Goods for resale -680, Merkato Retailers +268, Blue Nile Stores +248",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -5.0,
+     "in": 1422.0,
+     "out": 1513.0,
+     "drawn": null,
+     "note": "Goods for resale -623, Blue Nile Stores +261, Merkato Retailers +255",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -4.0,
+     "in": 1430.0,
+     "out": 1541.0,
+     "drawn": null,
+     "note": "Goods for resale -626, Mekelle Distributors +256, Blue Nile Stores +253",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -3.0,
+     "in": 1436.0,
+     "out": 1566.0,
+     "drawn": null,
+     "note": "Goods for resale -628, Merkato Retailers +255, Mekelle Distributors +250",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -2.0,
+     "in": 1417.0,
+     "out": 1512.0,
+     "drawn": null,
+     "note": "Goods for resale -631, Merkato Retailers +243, Mekelle Distributors +243",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -1.0,
+     "in": 1424.0,
+     "out": 1537.0,
+     "drawn": null,
+     "note": "Goods for resale -633, Blue Nile Stores +248, Mekelle Distributors +236",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": 0.0,
+     "in": 1429.0,
+     "out": 1507.0,
+     "drawn": null,
+     "note": "Goods for resale -581, Merkato Retailers +243, Blue Nile Stores +239",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "1": [
+    {
+     "week": 1.0,
+     "in": 1017.0,
+     "out": 1381.0,
+     "drawn": 7455.0,
+     "note": "Goods for resale -523, Wages and rent -192, Merkato Retailers +167",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "2": [
+    {
+     "week": 2.0,
+     "in": 1006.0,
+     "out": 1404.0,
+     "drawn": 7455.0,
+     "note": "Goods for resale -526, Wages and rent -198, Blue Nile Stores +160",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "3": [
+    {
+     "week": 3.0,
+     "in": 1026.0,
+     "out": 1428.0,
+     "drawn": 7455.0,
+     "note": "Goods for resale -528, Wages and rent -204, Blue Nile Stores +169",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "4": [
+    {
+     "week": 4.0,
+     "in": 1014.0,
+     "out": 1432.0,
+     "drawn": 7719.0,
+     "note": "Goods for resale -530, Wages and rent -191, Bereket General Trading -168",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "5": [
+    {
+     "week": 5.0,
+     "in": 1016.0,
+     "out": 1412.0,
+     "drawn": 8164.0,
+     "note": "Goods for resale -486, Wages and rent -197, Bereket General Trading -180",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "6": [
+    {
+     "week": 6.0,
+     "in": 1420.0,
+     "out": 1573.0,
+     "drawn": 8588.0,
+     "note": "Goods for resale -543, Merkato Retailers +221, Mekelle Distributors +216",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "7": [
+    {
+     "week": 7.0,
+     "in": 1408.0,
+     "out": 1581.0,
+     "drawn": 8771.0,
+     "note": "Goods for resale -545, Merkato Retailers +211, Mekelle Distributors +211",
+     "who": [
+      "Bereket General Trading",
+      "Blue Nile Stores",
+      "Goods for resale",
+      "Mekelle Distributors",
+      "Merkato Retailers",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "8": [],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "B02": {
+   "hist": [
+    {
+     "week": -7.0,
+     "in": 1360.0,
+     "out": 1177.0,
+     "drawn": null,
+     "note": "City Water Works Agency +903, Other inputs -461, Counter sales +457",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -6.0,
+     "in": 1337.0,
+     "out": 1184.0,
+     "drawn": null,
+     "note": "City Water Works Agency +884, Other inputs -463, Counter sales +453",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -5.0,
+     "in": 1313.0,
+     "out": 1192.0,
+     "drawn": null,
+     "note": "City Water Works Agency +864, Other inputs -465, Counter sales +449",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -4.0,
+     "in": 1290.0,
+     "out": 1199.0,
+     "drawn": null,
+     "note": "City Water Works Agency +845, Other inputs -467, Counter sales +445",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -3.0,
+     "in": 622.0,
+     "out": 1206.0,
+     "drawn": null,
+     "note": "Other inputs -469, Counter sales +441, Alemu and Sons -417",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -2.0,
+     "in": 614.0,
+     "out": 1185.0,
+     "drawn": null,
+     "note": "Other inputs -471, Counter sales +437, Alemu and Sons -417",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -1.0,
+     "in": 647.0,
+     "out": 1193.0,
+     "drawn": null,
+     "note": "Counter sales +474, Other inputs -473, Alemu and Sons -417",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": 0.0,
+     "in": 639.0,
+     "out": 1200.0,
+     "drawn": null,
+     "note": "Other inputs -475, Counter sales +470, Alemu and Sons -417",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "1": [
+    {
+     "week": 1.0,
+     "in": 647.0,
+     "out": 1206.0,
+     "drawn": 4572.0,
+     "note": "Other inputs -476, Counter sales +466, Alemu and Sons -417",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "2": [
+    {
+     "week": 2.0,
+     "in": 639.0,
+     "out": 1215.0,
+     "drawn": 5147.0,
+     "note": "Other inputs -480, Counter sales +462, Alemu and Sons -417",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "3": [
+    {
+     "week": 3.0,
+     "in": 631.0,
+     "out": 1194.0,
+     "drawn": 5741.0,
+     "note": "Other inputs -482, Counter sales +458, Alemu and Sons -417",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "4": [
+    {
+     "week": 4.0,
+     "in": 624.0,
+     "out": 1201.0,
+     "drawn": 6324.0,
+     "note": "Other inputs -483, Counter sales +454, Alemu and Sons -417",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "5": [
+    {
+     "week": 5.0,
+     "in": 632.0,
+     "out": 1208.0,
+     "drawn": 6923.0,
+     "note": "Other inputs -485, Counter sales +450, Alemu and Sons -417",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "6": [
+    {
+     "week": 6.0,
+     "in": 623.0,
+     "out": 1215.0,
+     "drawn": 7523.0,
+     "note": "Other inputs -487, Counter sales +445, Alemu and Sons -417",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "7": [
+    {
+     "week": 7.0,
+     "in": 615.0,
+     "out": 1179.0,
+     "drawn": 8141.0,
+     "note": "Other inputs -446, Counter sales +441, Alemu and Sons -417",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "8": [
+    {
+     "week": 8.0,
+     "in": 5793.0,
+     "out": 1159.0,
+     "drawn": 8494.0,
+     "note": "City Water Works Agency +5356, Other inputs -448, Counter sales +437",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "9": [
+    {
+     "week": 9.0,
+     "in": 4607.0,
+     "out": 1166.0,
+     "drawn": 4128.0,
+     "note": "City Water Works Agency +4132, Counter sales +475, Other inputs -450",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "10": [
+    {
+     "week": 10.0,
+     "in": 1365.0,
+     "out": 1173.0,
+     "drawn": 701.0,
+     "note": "City Water Works Agency +894, Counter sales +471, Other inputs -452",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "11": [
+    {
+     "week": 11.0,
+     "in": 1341.0,
+     "out": 1180.0,
+     "drawn": 511.0,
+     "note": "City Water Works Agency +875, Counter sales +466, Other inputs -454",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "12": [
+    {
+     "week": 12.0,
+     "in": 1317.0,
+     "out": 1188.0,
+     "drawn": 351.0,
+     "note": "City Water Works Agency +855, Counter sales +462, Other inputs -456",
+     "who": [
+      "Alemu and Sons",
+      "City Water Works Agency",
+      "Counter sales",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ]
+  },
+  "B03": {
+   "hist": [
+    {
+     "week": -7.0,
+     "in": 1073.0,
+     "out": 1101.0,
+     "drawn": null,
+     "note": "Goods for resale -885, Mekelle Distributors +550, Hana Wholesale +523",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -6.0,
+     "in": 1068.0,
+     "out": 1106.0,
+     "drawn": null,
+     "note": "Goods for resale -902, Mekelle Distributors +552, Hana Wholesale +516",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -5.0,
+     "in": 1110.0,
+     "out": 1131.0,
+     "drawn": null,
+     "note": "Goods for resale -919, Hana Wholesale +557, Mekelle Distributors +553",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -4.0,
+     "in": 1106.0,
+     "out": 1054.0,
+     "drawn": null,
+     "note": "Goods for resale -854, Mekelle Distributors +555, Hana Wholesale +551",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -3.0,
+     "in": 1100.0,
+     "out": 1078.0,
+     "drawn": null,
+     "note": "Goods for resale -871, Mekelle Distributors +556, Hana Wholesale +544",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -2.0,
+     "in": 1095.0,
+     "out": 1103.0,
+     "drawn": null,
+     "note": "Goods for resale -888, Mekelle Distributors +558, Hana Wholesale +537",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -1.0,
+     "in": 1090.0,
+     "out": 1108.0,
+     "drawn": null,
+     "note": "Goods for resale -905, Mekelle Distributors +560, Hana Wholesale +530",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": 0.0,
+     "in": 1035.0,
+     "out": 1132.0,
+     "drawn": null,
+     "note": "Goods for resale -922, Hana Wholesale +523, Mekelle Distributors +512",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "1": [
+    {
+     "week": 1.0,
+     "in": 1030.0,
+     "out": 1057.0,
+     "drawn": 1292.0,
+     "note": "Goods for resale -858, Hana Wholesale +516, Mekelle Distributors +514",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "2": [
+    {
+     "week": 2.0,
+     "in": 1073.0,
+     "out": 1081.0,
+     "drawn": 1323.0,
+     "note": "Goods for resale -875, Hana Wholesale +557, Mekelle Distributors +516",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "3": [
+    {
+     "week": 3.0,
+     "in": 1070.0,
+     "out": 1105.0,
+     "drawn": 1335.0,
+     "note": "Goods for resale -892, Hana Wholesale +551, Mekelle Distributors +519",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "4": [
+    {
+     "week": 4.0,
+     "in": 1064.0,
+     "out": 1110.0,
+     "drawn": 1374.0,
+     "note": "Goods for resale -909, Hana Wholesale +544, Mekelle Distributors +520",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "5": [
+    {
+     "week": 5.0,
+     "in": 1059.0,
+     "out": 1135.0,
+     "drawn": 1424.0,
+     "note": "Goods for resale -926, Hana Wholesale +537, Mekelle Distributors +522",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "6": [
+    {
+     "week": 6.0,
+     "in": 1054.0,
+     "out": 2439.0,
+     "drawn": 1504.0,
+     "note": "Term opening stock -1362, Goods for resale -861, Hana Wholesale +530",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Term opening stock",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "7": [
+    {
+     "week": 7.0,
+     "in": 1048.0,
+     "out": 2412.0,
+     "drawn": 2894.0,
+     "note": "Term opening stock -1330, Goods for resale -878, Mekelle Distributors +525",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Term opening stock",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "8": [
+    {
+     "week": 8.0,
+     "in": 1043.0,
+     "out": 2405.0,
+     "drawn": 4268.0,
+     "note": "Term opening stock -1298, Goods for resale -895, Mekelle Distributors +527",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Term opening stock",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "9": [
+    {
+     "week": 9.0,
+     "in": 1086.0,
+     "out": 1112.0,
+     "drawn": 5165.0,
+     "note": "Goods for resale -912, Hana Wholesale +557, Mekelle Distributors +529",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "10": [
+    {
+     "week": 10.0,
+     "in": 2237.0,
+     "out": 1136.0,
+     "drawn": 5165.0,
+     "note": "School districts +1156, Goods for resale -929, Hana Wholesale +551",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "School districts",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "11": [
+    {
+     "week": 11.0,
+     "in": 2222.0,
+     "out": 1080.0,
+     "drawn": 4605.0,
+     "note": "School districts +1146, Goods for resale -865, Hana Wholesale +544",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "School districts",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "12": [
+    {
+     "week": 12.0,
+     "in": 2315.0,
+     "out": 1085.0,
+     "drawn": 3479.0,
+     "note": "School districts +1245, Goods for resale -882, Hana Wholesale +537",
+     "who": [
+      "Goods for resale",
+      "Hana Wholesale",
+      "Mekelle Distributors",
+      "School districts",
+      "Wages and rent"
+     ]
+    }
+   ]
+  },
+  "B04": {
+   "hist": [
+    {
+     "week": -7.0,
+     "in": 3214.0,
+     "out": 3089.0,
+     "drawn": null,
+     "note": "Mill and factory purchases -2869, Counter sales +885, Genet PLC +646",
+     "who": [
+      "Birtukan PLC",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    },
+    {
+     "week": -6.0,
+     "in": 3247.0,
+     "out": 3041.0,
+     "drawn": null,
+     "note": "Mill and factory purchases -2822, Counter sales +854, Genet PLC +646",
+     "who": [
+      "Birtukan PLC",
+      "City Water Works Agency",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    },
+    {
+     "week": -5.0,
+     "in": 3218.0,
+     "out": 2993.0,
+     "drawn": null,
+     "note": "Mill and factory purchases -2776, Counter sales +905, Genet PLC +646",
+     "who": [
+      "Birtukan PLC",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    },
+    {
+     "week": -4.0,
+     "in": 3254.0,
+     "out": 3210.0,
+     "drawn": null,
+     "note": "Mill and factory purchases -2994, Counter sales +875, Genet PLC +646",
+     "who": [
+      "Birtukan PLC",
+      "City Water Works Agency",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    },
+    {
+     "week": -3.0,
+     "in": 3252.0,
+     "out": 3161.0,
+     "drawn": null,
+     "note": "Mill and factory purchases -2947, Counter sales +926, Genet PLC +646",
+     "who": [
+      "Birtukan PLC",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    },
+    {
+     "week": -2.0,
+     "in": 3287.0,
+     "out": 3114.0,
+     "drawn": null,
+     "note": "Mill and factory purchases -2901, Counter sales +895, Genet PLC +646",
+     "who": [
+      "Birtukan PLC",
+      "City Water Works Agency",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    },
+    {
+     "week": -1.0,
+     "in": 3176.0,
+     "out": 3065.0,
+     "drawn": null,
+     "note": "Mill and factory purchases -2854, Counter sales +865, Genet PLC +646",
+     "who": [
+      "Birtukan PLC",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    },
+    {
+     "week": 0.0,
+     "in": 3320.0,
+     "out": 3018.0,
+     "drawn": null,
+     "note": "Mill and factory purchases -2808, Counter sales +916, Genet PLC +646",
+     "who": [
+      "Birtukan PLC",
+      "City Water Works Agency",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    }
+   ],
+   "1": [
+    {
+     "week": 1.0,
+     "in": 2871.0,
+     "out": 2931.0,
+     "drawn": 6262.0,
+     "note": "Mill and factory purchases -2723, Genet PLC +646, Counter sales +637",
+     "who": [
+      "Birtukan PLC",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    }
+   ],
+   "2": [
+    {
+     "week": 2.0,
+     "in": 2897.0,
+     "out": 2888.0,
+     "drawn": 6262.0,
+     "note": "Mill and factory purchases -2681, Genet PLC +646, Counter sales +615",
+     "who": [
+      "Birtukan PLC",
+      "City Water Works Agency",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    }
+   ],
+   "3": [
+    {
+     "week": 3.0,
+     "in": 2875.0,
+     "out": 2844.0,
+     "drawn": 6262.0,
+     "note": "Mill and factory purchases -2639, Counter sales +652, Genet PLC +646",
+     "who": [
+      "Birtukan PLC",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    }
+   ],
+   "4": [
+    {
+     "week": 4.0,
+     "in": 2921.0,
+     "out": 3681.0,
+     "drawn": 6262.0,
+     "note": "Mill and factory purchases -2597, Counter sales +630, Worku and Partners +427",
+     "who": [
+      "Birtukan PLC",
+      "City Water Works Agency",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    }
+   ],
+   "5": [
+    {
+     "week": 5.0,
+     "in": 2576.0,
+     "out": 3101.0,
+     "drawn": 6262.0,
+     "note": "Mill and factory purchases -2556, Counter sales +667, Worku and Partners +427",
+     "who": [
+      "Birtukan PLC",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    }
+   ],
+   "6": [
+    {
+     "week": 6.0,
+     "in": 2960.0,
+     "out": 3013.0,
+     "drawn": 6766.0,
+     "note": "Mill and factory purchases -2793, Counter sales +896, Negash and Family +516",
+     "who": [
+      "Birtukan PLC",
+      "City Water Works Agency",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    }
+   ],
+   "7": [
+    {
+     "week": 7.0,
+     "in": 2848.0,
+     "out": 3230.0,
+     "drawn": 6842.0,
+     "note": "Mill and factory purchases -3011, Counter sales +866, Negash and Family +516",
+     "who": [
+      "Birtukan PLC",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    }
+   ],
+   "8": [
+    {
+     "week": 8.0,
+     "in": 2995.0,
+     "out": 3349.0,
+     "drawn": 7247.0,
+     "note": "Mill and factory purchases -2965, Counter sales +917, Negash and Family +516",
+     "who": [
+      "Birtukan PLC",
+      "City Water Works Agency",
+      "Counter sales",
+      "Genet PLC",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Negash and Family",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    }
+   ],
+   "9": [
+    {
+     "week": 9.0,
+     "in": 2209.0,
+     "out": 3134.0,
+     "drawn": 7626.0,
+     "note": "Mill and factory purchases -2918, Counter sales +886, Birtukan PLC +584",
+     "who": [
+      "Birtukan PLC",
+      "Counter sales",
+      "Hana Wholesale",
+      "Mill and factory purchases",
+      "Wages and rent",
+      "Worku and Partners"
+     ]
+    }
+   ],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "B05": {
+   "hist": [
+    {
+     "week": -7.0,
+     "in": 1330.0,
+     "out": 1377.0,
+     "drawn": null,
+     "note": "Other inputs -620, Mekelle Distributors +551, Blue Nile Stores +539",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Summit View PLC",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -6.0,
+     "in": 1355.0,
+     "out": 1362.0,
+     "drawn": null,
+     "note": "Other inputs -627, Blue Nile Stores +582, Mekelle Distributors +551",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Summit View PLC",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -5.0,
+     "in": 1329.0,
+     "out": 1376.0,
+     "drawn": null,
+     "note": "Other inputs -634, Blue Nile Stores +575, Mekelle Distributors +550",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Summit View PLC",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -4.0,
+     "in": 1304.0,
+     "out": 1393.0,
+     "drawn": null,
+     "note": "Other inputs -643, Blue Nile Stores +568, Mekelle Distributors +550",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Summit View PLC",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -3.0,
+     "in": 1295.0,
+     "out": 1350.0,
+     "drawn": null,
+     "note": "Other inputs -593, Blue Nile Stores +560, Mekelle Distributors +549",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Summit View PLC",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -2.0,
+     "in": 1270.0,
+     "out": 1335.0,
+     "drawn": null,
+     "note": "Other inputs -600, Blue Nile Stores +553, Mekelle Distributors +548",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Summit View PLC",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -1.0,
+     "in": 1246.0,
+     "out": 1350.0,
+     "drawn": null,
+     "note": "Other inputs -607, Mekelle Distributors +548, Blue Nile Stores +546",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Summit View PLC",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": 0.0,
+     "in": 1236.0,
+     "out": 1343.0,
+     "drawn": null,
+     "note": "Other inputs -593, Mekelle Distributors +547, Blue Nile Stores +539",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Summit View PLC",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "1": [
+    {
+     "week": 1.0,
+     "in": 1262.0,
+     "out": 1335.0,
+     "drawn": 4473.0,
+     "note": "Blue Nile Stores +582, Other inputs -578, Mekelle Distributors +547",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Summit View PLC",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "2": [
+    {
+     "week": 2.0,
+     "in": 1239.0,
+     "out": 1299.0,
+     "drawn": 4561.0,
+     "note": "Blue Nile Stores +575, Other inputs -563, Mekelle Distributors +546",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Summit View PLC",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "3": [
+    {
+     "week": 3.0,
+     "in": 1216.0,
+     "out": 1290.0,
+     "drawn": 4636.0,
+     "note": "Blue Nile Stores +568, Other inputs -547, Mekelle Distributors +546",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Summit View PLC",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "4": [
+    {
+     "week": 4.0,
+     "in": 1105.0,
+     "out": 1281.0,
+     "drawn": 4726.0,
+     "note": "Blue Nile Stores +560, Mekelle Distributors +545, Other inputs -531",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "5": [
+    {
+     "week": 5.0,
+     "in": 1098.0,
+     "out": 1228.0,
+     "drawn": 4918.0,
+     "note": "Blue Nile Stores +553, Mekelle Distributors +545, Other inputs -470",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "6": [
+    {
+     "week": 6.0,
+     "in": 1090.0,
+     "out": 1191.0,
+     "drawn": 5065.0,
+     "note": "Blue Nile Stores +546, Mekelle Distributors +544, Other inputs -455",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "7": [
+    {
+     "week": 7.0,
+     "in": 1084.0,
+     "out": 1183.0,
+     "drawn": 5183.0,
+     "note": "Mekelle Distributors +545, Blue Nile Stores +539, Other inputs -440",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "8": [
+    {
+     "week": 8.0,
+     "in": 1127.0,
+     "out": 1175.0,
+     "drawn": 5300.0,
+     "note": "Blue Nile Stores +582, Mekelle Distributors +545, Alemu and Sons -427",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "9": [
+    {
+     "week": 9.0,
+     "in": 1119.0,
+     "out": 1166.0,
+     "drawn": 5366.0,
+     "note": "Blue Nile Stores +575, Mekelle Distributors +544, Alemu and Sons -427",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "10": [
+    {
+     "week": 10.0,
+     "in": 1111.0,
+     "out": 1127.0,
+     "drawn": 5385.0,
+     "note": "Blue Nile Stores +568, Mekelle Distributors +543, Alemu and Sons -427",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "11": [
+    {
+     "week": 11.0,
+     "in": 1103.0,
+     "out": 1117.0,
+     "drawn": 5385.0,
+     "note": "Blue Nile Stores +560, Mekelle Distributors +543, Alemu and Sons -427",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "12": [
+    {
+     "week": 12.0,
+     "in": 1095.0,
+     "out": 1127.0,
+     "drawn": 5385.0,
+     "note": "Blue Nile Stores +553, Mekelle Distributors +542, Alemu and Sons -427",
+     "who": [
+      "Alemu and Sons",
+      "Blue Nile Stores",
+      "Mekelle Distributors",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ]
+  },
+  "B06": {
+   "hist": [
+    {
+     "week": -7.0,
+     "in": 1646.0,
+     "out": 1900.0,
+     "drawn": null,
+     "note": "Crude oil imports -1453, Consumer associations +1331, Merkato Retailers +315",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -6.0,
+     "in": 1691.0,
+     "out": 1944.0,
+     "drawn": null,
+     "note": "Crude oil imports -1495, Consumer associations +1381, Wages and rent -314",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -5.0,
+     "in": 1735.0,
+     "out": 1986.0,
+     "drawn": null,
+     "note": "Crude oil imports -1536, Consumer associations +1431, Wages and rent -313",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -4.0,
+     "in": 1809.0,
+     "out": 1895.0,
+     "drawn": null,
+     "note": "Consumer associations +1481, Crude oil imports -1443, Merkato Retailers +328",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -3.0,
+     "in": 1713.0,
+     "out": 1926.0,
+     "drawn": null,
+     "note": "Crude oil imports -1485, Consumer associations +1390, Merkato Retailers +323",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -2.0,
+     "in": 1738.0,
+     "out": 1968.0,
+     "drawn": null,
+     "note": "Crude oil imports -1526, Consumer associations +1420, Merkato Retailers +318",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -1.0,
+     "in": 1759.0,
+     "out": 1877.0,
+     "drawn": null,
+     "note": "Consumer associations +1446, Crude oil imports -1433, Merkato Retailers +313",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": 0.0,
+     "in": 1657.0,
+     "out": 1920.0,
+     "drawn": null,
+     "note": "Crude oil imports -1474, Consumer associations +1349, Wages and rent -312",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "1": [
+    {
+     "week": 1.0,
+     "in": 1708.0,
+     "out": 1963.0,
+     "drawn": 4870.0,
+     "note": "Crude oil imports -1516, Consumer associations +1376, Merkato Retailers +332",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "2": [
+    {
+     "week": 2.0,
+     "in": 1730.0,
+     "out": 1871.0,
+     "drawn": 5142.0,
+     "note": "Crude oil imports -1422, Consumer associations +1403, Merkato Retailers +327",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "3": [
+    {
+     "week": 3.0,
+     "in": 1630.0,
+     "out": 1915.0,
+     "drawn": 5300.0,
+     "note": "Crude oil imports -1464, Consumer associations +1308, Merkato Retailers +322",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "4": [
+    {
+     "week": 4.0,
+     "in": 1652.0,
+     "out": 1945.0,
+     "drawn": 5603.0,
+     "note": "Crude oil imports -1505, Consumer associations +1335, Merkato Retailers +317",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "5": [
+    {
+     "week": 5.0,
+     "in": 1673.0,
+     "out": 441.0,
+     "drawn": 5915.0,
+     "note": "Consumer associations +1362, Merkato Retailers +311, Wages and rent -310",
+     "who": [
+      "Consumer associations",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "6": [
+    {
+     "week": 6.0,
+     "in": 1575.0,
+     "out": 1896.0,
+     "drawn": 4703.0,
+     "note": "Crude oil imports -1453, Consumer associations +1269, Wages and rent -310",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "7": [
+    {
+     "week": 7.0,
+     "in": 1627.0,
+     "out": 1945.0,
+     "drawn": 5040.0,
+     "note": "Crude oil imports -1499, Consumer associations +1297, Merkato Retailers +330",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "8": [
+    {
+     "week": 8.0,
+     "in": 1647.0,
+     "out": 1988.0,
+     "drawn": 5375.0,
+     "note": "Crude oil imports -1541, Consumer associations +1322, Merkato Retailers +325",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "9": [
+    {
+     "week": 9.0,
+     "in": 320.0,
+     "out": 449.0,
+     "drawn": 5734.0,
+     "note": "Merkato Retailers +320, Wages and rent -310, Packing and transport -139",
+     "who": [
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "10": [
+    {
+     "week": 10.0,
+     "in": 1689.0,
+     "out": 1927.0,
+     "drawn": 5883.0,
+     "note": "Crude oil imports -1489, Consumer associations +1374, Merkato Retailers +315",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "11": [
+    {
+     "week": 11.0,
+     "in": 1789.0,
+     "out": 439.0,
+     "drawn": 6141.0,
+     "note": "Consumer associations +1479, Merkato Retailers +310, Wages and rent -309",
+     "who": [
+      "Consumer associations",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "12": [
+    {
+     "week": 12.0,
+     "in": 1895.0,
+     "out": 1878.0,
+     "drawn": 4812.0,
+     "note": "Consumer associations +1590, Crude oil imports -1437, Wages and rent -309",
+     "who": [
+      "Consumer associations",
+      "Crude oil imports",
+      "Merkato Retailers",
+      "Packing and transport",
+      "Wages and rent"
+     ]
+    }
+   ]
+  },
+  "B07": {
+   "hist": [
+    {
+     "week": -7.0,
+     "in": 149.0,
+     "out": 169.0,
+     "drawn": null,
+     "note": "Wages and rent -169, Local by-product sales +149",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -6.0,
+     "in": 144.0,
+     "out": 164.0,
+     "drawn": null,
+     "note": "Wages and rent -164, Local by-product sales +144",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -5.0,
+     "in": 152.0,
+     "out": 174.0,
+     "drawn": null,
+     "note": "Wages and rent -174, Local by-product sales +152",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -4.0,
+     "in": 146.0,
+     "out": 170.0,
+     "drawn": null,
+     "note": "Wages and rent -170, Local by-product sales +146",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -3.0,
+     "in": 154.0,
+     "out": 165.0,
+     "drawn": null,
+     "note": "Wages and rent -165, Local by-product sales +154",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -2.0,
+     "in": 149.0,
+     "out": 175.0,
+     "drawn": null,
+     "note": "Wages and rent -175, Local by-product sales +149",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -1.0,
+     "in": 143.0,
+     "out": 170.0,
+     "drawn": null,
+     "note": "Wages and rent -170, Local by-product sales +143",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": 0.0,
+     "in": 151.0,
+     "out": 165.0,
+     "drawn": null,
+     "note": "Wages and rent -165, Local by-product sales +151",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "1": [
+    {
+     "week": 1.0,
+     "in": 146.0,
+     "out": 176.0,
+     "drawn": 2982.0,
+     "note": "Wages and rent -176, Local by-product sales +146",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "2": [
+    {
+     "week": 2.0,
+     "in": 154.0,
+     "out": 2386.0,
+     "drawn": 3022.0,
+     "note": "Cooperative unions -2215, Wages and rent -171, Local by-product sales +154",
+     "who": [
+      "Cooperative unions",
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "3": [
+    {
+     "week": 3.0,
+     "in": 148.0,
+     "out": 166.0,
+     "drawn": 5264.0,
+     "note": "Wages and rent -166, Local by-product sales +148",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "4": [
+    {
+     "week": 4.0,
+     "in": 143.0,
+     "out": 176.0,
+     "drawn": 5300.0,
+     "note": "Wages and rent -176, Local by-product sales +143",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "5": [
+    {
+     "week": 5.0,
+     "in": 151.0,
+     "out": 172.0,
+     "drawn": 5351.0,
+     "note": "Wages and rent -172, Local by-product sales +151",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "6": [
+    {
+     "week": 6.0,
+     "in": 145.0,
+     "out": 167.0,
+     "drawn": 5390.0,
+     "note": "Wages and rent -167, Local by-product sales +145",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "7": [
+    {
+     "week": 7.0,
+     "in": 153.0,
+     "out": 177.0,
+     "drawn": 5430.0,
+     "note": "Wages and rent -177, Local by-product sales +153",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "8": [
+    {
+     "week": 8.0,
+     "in": 148.0,
+     "out": 172.0,
+     "drawn": 5473.0,
+     "note": "Wages and rent -172, Local by-product sales +148",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "9": [
+    {
+     "week": 9.0,
+     "in": 142.0,
+     "out": 167.0,
+     "drawn": 5516.0,
+     "note": "Wages and rent -167, Local by-product sales +142",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "10": [
+    {
+     "week": 10.0,
+     "in": 150.0,
+     "out": 162.0,
+     "drawn": 5560.0,
+     "note": "Wages and rent -162, Local by-product sales +150",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "11": [
+    {
+     "week": 11.0,
+     "in": 145.0,
+     "out": 173.0,
+     "drawn": 5591.0,
+     "note": "Wages and rent -173, Local by-product sales +145",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "12": [
+    {
+     "week": 12.0,
+     "in": 1880.0,
+     "out": 168.0,
+     "drawn": 5638.0,
+     "note": "Coffee buyers +1727, Wages and rent -168, Local by-product sales +153",
+     "who": [
+      "Coffee buyers",
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ]
+  },
+  "B08": {
+   "hist": [
+    {
+     "week": -7.0,
+     "in": 988.0,
+     "out": 1256.0,
+     "drawn": null,
+     "note": "Summit View Development +600, Alemu and Sons -516, Other inputs -436",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Summit View Development",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -6.0,
+     "in": 989.0,
+     "out": 1262.0,
+     "drawn": null,
+     "note": "Summit View Development +605, Alemu and Sons -516, Other inputs -438",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Summit View Development",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -5.0,
+     "in": 935.0,
+     "out": 1243.0,
+     "drawn": null,
+     "note": "Summit View Development +555, Alemu and Sons -516, Other inputs -441",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Summit View Development",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -4.0,
+     "in": 880.0,
+     "out": 1250.0,
+     "drawn": null,
+     "note": "Alemu and Sons -516, Summit View Development +506, Other inputs -443",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Summit View Development",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -3.0,
+     "in": 892.0,
+     "out": 1257.0,
+     "drawn": null,
+     "note": "Alemu and Sons -516, Summit View Development +504, Other inputs -445",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Summit View Development",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -2.0,
+     "in": 839.0,
+     "out": 1263.0,
+     "drawn": null,
+     "note": "Alemu and Sons -516, Summit View Development +456, Other inputs -447",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Summit View Development",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -1.0,
+     "in": 808.0,
+     "out": 1271.0,
+     "drawn": null,
+     "note": "Alemu and Sons -516, Other inputs -450, Summit View Development +411",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Summit View Development",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": 0.0,
+     "in": 794.0,
+     "out": 1263.0,
+     "drawn": null,
+     "note": "Alemu and Sons -516, Other inputs -437, Summit View Development +402",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Summit View Development",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "1": [
+    {
+     "week": 1.0,
+     "in": 744.0,
+     "out": 1229.0,
+     "drawn": 6262.0,
+     "note": "Alemu and Sons -516, Other inputs -426, Summit View Development +357",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Summit View Development",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "2": [
+    {
+     "week": 2.0,
+     "in": 696.0,
+     "out": 1222.0,
+     "drawn": 6768.0,
+     "note": "Alemu and Sons -516, Other inputs -414, Summit View Development +313",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Summit View Development",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "3": [
+    {
+     "week": 3.0,
+     "in": 695.0,
+     "out": 1214.0,
+     "drawn": 7317.0,
+     "note": "Alemu and Sons -516, Other inputs -401, Summit View Development +298",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Summit View Development",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "4": [
+    {
+     "week": 4.0,
+     "in": 392.0,
+     "out": 1205.0,
+     "drawn": 7355.0,
+     "note": "Alemu and Sons -516, Other inputs -387, Wages and rent -302",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "5": [
+    {
+     "week": 5.0,
+     "in": 388.0,
+     "out": 1198.0,
+     "drawn": 7817.0,
+     "note": "Alemu and Sons -516, Other inputs -375, Wages and rent -307",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "6": [
+    {
+     "week": 6.0,
+     "in": 384.0,
+     "out": 1127.0,
+     "drawn": 8654.0,
+     "note": "Alemu and Sons -516, Other inputs -362, Wages and rent -249",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "7": [
+    {
+     "week": 7.0,
+     "in": 378.0,
+     "out": 1096.0,
+     "drawn": 9427.0,
+     "note": "Alemu and Sons -516, Other inputs -349, Wages and rent -231",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "8": [
+    {
+     "week": 8.0,
+     "in": 392.0,
+     "out": 1086.0,
+     "drawn": 10177.0,
+     "note": "Alemu and Sons -516, Other inputs -335, Wages and rent -235",
+     "who": [
+      "Alemu and Sons",
+      "Hana Wholesale",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "B09": {
+   "hist": [
+    {
+     "week": -7.0,
+     "in": 1132.0,
+     "out": 1197.0,
+     "drawn": null,
+     "note": "Regional Roads Bureau +657, Alemu and Sons -646, Hawassa Traders +475",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Regional Roads Bureau",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -6.0,
+     "in": 1117.0,
+     "out": 1179.0,
+     "drawn": null,
+     "note": "Alemu and Sons -646, Regional Roads Bureau +645, Hawassa Traders +472",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Regional Roads Bureau",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -5.0,
+     "in": 1103.0,
+     "out": 1188.0,
+     "drawn": null,
+     "note": "Alemu and Sons -646, Regional Roads Bureau +633, Hawassa Traders +470",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Regional Roads Bureau",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -4.0,
+     "in": 1148.0,
+     "out": 1197.0,
+     "drawn": null,
+     "note": "Regional Roads Bureau +680, Alemu and Sons -646, Hawassa Traders +468",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Regional Roads Bureau",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -3.0,
+     "in": 546.0,
+     "out": 1206.0,
+     "drawn": null,
+     "note": "Alemu and Sons -646, Hawassa Traders +466, Wages and rent -316",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Regional Roads Bureau",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -2.0,
+     "in": 542.0,
+     "out": 1188.0,
+     "drawn": null,
+     "note": "Alemu and Sons -646, Hawassa Traders +463, Wages and rent -295",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Regional Roads Bureau",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -1.0,
+     "in": 538.0,
+     "out": 1197.0,
+     "drawn": null,
+     "note": "Alemu and Sons -646, Hawassa Traders +461, Wages and rent -302",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Regional Roads Bureau",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": 0.0,
+     "in": 535.0,
+     "out": 1184.0,
+     "drawn": null,
+     "note": "Alemu and Sons -646, Hawassa Traders +459, Wages and rent -309",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Regional Roads Bureau",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "1": [
+    {
+     "week": 1.0,
+     "in": 456.0,
+     "out": 1184.0,
+     "drawn": 4870.0,
+     "note": "Alemu and Sons -646, Hawassa Traders +456, Wages and rent -316",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "2": [
+    {
+     "week": 2.0,
+     "in": 454.0,
+     "out": 1155.0,
+     "drawn": 5615.0,
+     "note": "Alemu and Sons -646, Hawassa Traders +454, Wages and rent -295",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "3": [
+    {
+     "week": 3.0,
+     "in": 452.0,
+     "out": 1155.0,
+     "drawn": 6335.0,
+     "note": "Alemu and Sons -646, Hawassa Traders +452, Wages and rent -302",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "4": [
+    {
+     "week": 4.0,
+     "in": 450.0,
+     "out": 1154.0,
+     "drawn": 6335.0,
+     "note": "Alemu and Sons -646, Hawassa Traders +450, Wages and rent -309",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "5": [
+    {
+     "week": 5.0,
+     "in": 321.0,
+     "out": 811.0,
+     "drawn": 6975.0,
+     "note": "Alemu and Sons -323, Hawassa Traders +321, Wages and rent -316",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "6": [
+    {
+     "week": 6.0,
+     "in": 320.0,
+     "out": 782.0,
+     "drawn": 7489.0,
+     "note": "Alemu and Sons -323, Hawassa Traders +320, Wages and rent -295",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "7": [
+    {
+     "week": 7.0,
+     "in": 318.0,
+     "out": 784.0,
+     "drawn": 7977.0,
+     "note": "Alemu and Sons -323, Hawassa Traders +318, Wages and rent -303",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "8": [
+    {
+     "week": 8.0,
+     "in": 316.0,
+     "out": 783.0,
+     "drawn": 8470.0,
+     "note": "Alemu and Sons -323, Hawassa Traders +316, Wages and rent -310",
+     "who": [
+      "Alemu and Sons",
+      "Hawassa Traders",
+      "Other inputs",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "9": [],
+   "10": [],
+   "11": [],
+   "12": []
+  },
+  "B10": {
+   "hist": [
+    {
+     "week": -7.0,
+     "in": 151.0,
+     "out": 162.0,
+     "drawn": null,
+     "note": "Wages and rent -162, Local by-product sales +151",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -6.0,
+     "in": 146.0,
+     "out": 172.0,
+     "drawn": null,
+     "note": "Wages and rent -172, Local by-product sales +146",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -5.0,
+     "in": 153.0,
+     "out": 167.0,
+     "drawn": null,
+     "note": "Wages and rent -167, Local by-product sales +153",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -4.0,
+     "in": 147.0,
+     "out": 176.0,
+     "drawn": null,
+     "note": "Wages and rent -176, Local by-product sales +147",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -3.0,
+     "in": 155.0,
+     "out": 171.0,
+     "drawn": null,
+     "note": "Wages and rent -171, Local by-product sales +155",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -2.0,
+     "in": 149.0,
+     "out": 165.0,
+     "drawn": null,
+     "note": "Wages and rent -165, Local by-product sales +149",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": -1.0,
+     "in": 143.0,
+     "out": 175.0,
+     "drawn": null,
+     "note": "Wages and rent -175, Local by-product sales +143",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    },
+    {
+     "week": 0.0,
+     "in": 1032.0,
+     "out": 170.0,
+     "drawn": null,
+     "note": "Hamburg Coffee Importers +882, Wages and rent -170, Local by-product sales +150",
+     "who": [
+      "Hamburg Coffee Importers",
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "1": [
+    {
+     "week": 1.0,
+     "in": 144.0,
+     "out": 164.0,
+     "drawn": 2982.0,
+     "note": "Wages and rent -164, Local by-product sales +144",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "2": [
+    {
+     "week": 2.0,
+     "in": 152.0,
+     "out": 2542.0,
+     "drawn": 3012.0,
+     "note": "Cooperative unions -2368, Wages and rent -174, Local by-product sales +152",
+     "who": [
+      "Cooperative unions",
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "3": [
+    {
+     "week": 3.0,
+     "in": 146.0,
+     "out": 168.0,
+     "drawn": 5412.0,
+     "note": "Wages and rent -168, Local by-product sales +146",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "4": [
+    {
+     "week": 4.0,
+     "in": 154.0,
+     "out": 163.0,
+     "drawn": 5452.0,
+     "note": "Wages and rent -163, Local by-product sales +154",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "5": [
+    {
+     "week": 5.0,
+     "in": 148.0,
+     "out": 172.0,
+     "drawn": 5480.0,
+     "note": "Wages and rent -172, Local by-product sales +148",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "6": [
+    {
+     "week": 6.0,
+     "in": 142.0,
+     "out": 167.0,
+     "drawn": 5523.0,
+     "note": "Wages and rent -167, Local by-product sales +142",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "7": [
+    {
+     "week": 7.0,
+     "in": 149.0,
+     "out": 177.0,
+     "drawn": 5567.0,
+     "note": "Wages and rent -177, Local by-product sales +149",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "8": [
+    {
+     "week": 8.0,
+     "in": 143.0,
+     "out": 171.0,
+     "drawn": 5614.0,
+     "note": "Wages and rent -171, Local by-product sales +143",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "9": [
+    {
+     "week": 9.0,
+     "in": 2968.0,
+     "out": 165.0,
+     "drawn": 5661.0,
+     "note": "Hamburg Coffee Importers +2817, Wages and rent -165, Local by-product sales +151",
+     "who": [
+      "Hamburg Coffee Importers",
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "10": [
+    {
+     "week": 10.0,
+     "in": 145.0,
+     "out": 175.0,
+     "drawn": 2877.0,
+     "note": "Wages and rent -175, Local by-product sales +145",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "11": [
+    {
+     "week": 11.0,
+     "in": 153.0,
+     "out": 170.0,
+     "drawn": 2917.0,
+     "note": "Wages and rent -170, Local by-product sales +153",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ],
+   "12": [
+    {
+     "week": 12.0,
+     "in": 147.0,
+     "out": 164.0,
+     "drawn": 2944.0,
+     "note": "Wages and rent -164, Local by-product sales +147",
+     "who": [
+      "Local by-product sales",
+      "Wages and rent"
+     ]
+    }
+   ]
+  }
+ },
+ "season": {
+  "B01": {
+   "path": {
+    "-52": -61,
+    "-51": -64,
+    "-50": -51,
+    "-49": -40,
+    "-48": 28,
+    "-47": 4,
+    "-46": 19,
+    "-45": 52,
+    "-44": 62,
+    "-43": 8,
+    "-42": 7,
+    "-41": 21,
+    "-40": 37,
+    "-39": 108,
+    "-38": 101,
+    "-37": 96,
+    "-36": 110,
+    "-35": 143,
+    "-34": 213,
+    "-33": 246,
+    "-32": 274,
+    "-31": 318,
+    "-30": 396,
+    "-29": 492,
+    "-28": 524,
+    "-27": 558,
+    "-26": 610,
+    "-25": 711,
+    "-24": 765,
+    "-23": 811,
+    "-22": 866,
+    "-21": 919
+   },
+   "lot": 68
+  },
+  "B02": {
+   "path": {
+    "-52": 540,
+    "-51": 1095,
+    "-50": 1637,
+    "-49": 2178,
+    "-48": 2734,
+    "-47": 3305,
+    "-46": 3892,
+    "-45": 4449,
+    "-44": -444,
+    "-43": -3657,
+    "-42": -3743,
+    "-41": -3920,
+    "-40": -4093,
+    "-39": -4236,
+    "-38": -4348,
+    "-37": -4553,
+    "-36": -4727,
+    "-35": -4871,
+    "-34": -5013,
+    "-33": -5125,
+    "-32": -5285,
+    "-31": -5456,
+    "-30": -5597,
+    "-29": -5735,
+    "-28": -5923,
+    "-27": -6079,
+    "-26": -6205,
+    "-25": -6301,
+    "-24": -6447,
+    "-23": -6589,
+    "-22": -6701,
+    "-21": -6824
+   },
+   "lot": 21
+  },
+  "B03": {
+   "path": {
+    "-52": -74,
+    "-51": -55,
+    "-50": -173,
+    "-49": -114,
+    "-48": -193,
+    "-47": -223,
+    "-46": 944,
+    "-45": 2240,
+    "-44": 3504,
+    "-43": 3553,
+    "-42": 2188,
+    "-41": 1015,
+    "-40": -342,
+    "-39": -1504,
+    "-38": -1598,
+    "-37": -1621,
+    "-36": -1759,
+    "-35": -1741,
+    "-34": -1839,
+    "-33": -1810,
+    "-32": -2000,
+    "-31": -1963,
+    "-30": -2066,
+    "-29": -1989,
+    "-28": -2033,
+    "-27": -1997,
+    "-26": -2131,
+    "-25": -2084,
+    "-24": -2182,
+    "-23": -2177,
+    "-22": -2304,
+    "-21": -2258
+   },
+   "lot": 1395
+  },
+  "B04": {
+   "path": {
+    "-52": -197,
+    "-51": -442,
+    "-50": -505,
+    "-49": -506,
+    "-48": -650,
+    "-47": -760,
+    "-46": -1034,
+    "-45": -1245,
+    "-44": -1275,
+    "-43": -1350,
+    "-42": -1510,
+    "-41": -1604,
+    "-40": -1893,
+    "-39": -1853,
+    "-38": -1978,
+    "-37": -2040,
+    "-36": -2214,
+    "-35": -2385,
+    "-34": -2641,
+    "-33": -2567,
+    "-32": -2687,
+    "-31": -2743,
+    "-30": -2966,
+    "-29": -3150,
+    "-28": -3421,
+    "-27": -3443,
+    "-26": -3550,
+    "-25": -3620,
+    "-24": -3857,
+    "-23": -4028,
+    "-22": -4112,
+    "-21": -4127
+   },
+   "lot": 137
+  },
+  "B05": {
+   "path": {
+    "-52": -158,
+    "-51": -320,
+    "-50": -451,
+    "-49": -580,
+    "-48": -728,
+    "-47": -879,
+    "-46": -999,
+    "-45": -1116,
+    "-44": -1258,
+    "-43": -1402,
+    "-42": -1517,
+    "-41": -1679,
+    "-40": -1844,
+    "-39": -1978,
+    "-38": -2080,
+    "-37": -2180,
+    "-36": -2339,
+    "-35": -2466,
+    "-34": -2612,
+    "-33": -2758,
+    "-32": -2905,
+    "-31": -3021,
+    "-30": -3135,
+    "-29": -3252,
+    "-28": -3394,
+    "-27": -3555,
+    "-26": -3714,
+    "-25": -3875,
+    "-24": -4006,
+    "-23": -4104,
+    "-22": -4201,
+    "-21": -4301
+   },
+   "lot": 30
+  },
+  "B06": {
+   "path": {
+    "-52": 54,
+    "-51": 115,
+    "-50": 152,
+    "-49": 197,
+    "-48": 242,
+    "-47": 290,
+    "-46": 270,
+    "-45": 334,
+    "-44": 375,
+    "-43": 345,
+    "-42": 400,
+    "-41": 454,
+    "-40": 431,
+    "-39": 498,
+    "-38": 543,
+    "-37": 511,
+    "-36": 573,
+    "-35": 633,
+    "-34": 700,
+    "-33": 743,
+    "-32": 794,
+    "-31": 848,
+    "-30": 811,
+    "-29": 881,
+    "-28": 947,
+    "-27": 890,
+    "-26": 944,
+    "-25": 1004,
+    "-24": 966,
+    "-23": 1043,
+    "-22": 1115,
+    "-21": 1175
+   },
+   "lot": 329
+  },
+  "B07": {
+   "path": {
+    "-52": 21,
+    "-51": 42,
+    "-50": 1829,
+    "-49": 3683,
+    "-48": 5601,
+    "-47": 7404,
+    "-46": 9287,
+    "-45": 11069,
+    "-44": 11085,
+    "-43": 11117,
+    "-42": 11136,
+    "-41": 11155,
+    "-40": 9077,
+    "-39": 6924,
+    "-38": 4695,
+    "-37": 2574,
+    "-36": 394,
+    "-35": -1678,
+    "-34": -1664,
+    "-33": -1634,
+    "-32": -1617,
+    "-31": -1600,
+    "-30": -1580,
+    "-29": -1560,
+    "-28": -1539,
+    "-27": -1515,
+    "-26": -1491,
+    "-25": -1480,
+    "-24": -1453,
+    "-23": -1426,
+    "-22": -1412,
+    "-21": -1381
+   },
+   "lot": 1891
+  },
+  "B08": {
+   "path": {
+    "-52": -136,
+    "-51": -250,
+    "-50": -352,
+    "-49": -505,
+    "-48": -619,
+    "-47": -710,
+    "-46": -778,
+    "-45": -900,
+    "-44": -1009,
+    "-43": -1119,
+    "-42": -1281,
+    "-41": -1405,
+    "-40": -1505,
+    "-39": -1685,
+    "-38": -1827,
+    "-37": -1927,
+    "-36": -2079,
+    "-35": -2209,
+    "-34": -2299,
+    "-33": -2377,
+    "-32": -2507,
+    "-31": -2614,
+    "-30": -2682,
+    "-29": -2820,
+    "-28": -2919,
+    "-27": -3005,
+    "-26": -3142,
+    "-25": -3282,
+    "-24": -3398,
+    "-23": -3567,
+    "-22": -3725,
+    "-21": -3841
+   },
+   "lot": 28
+  },
+  "B09": {
+   "path": {
+    "-52": 560,
+    "-51": 1114,
+    "-50": 1683,
+    "-49": 2238,
+    "-48": 2808,
+    "-47": 3378,
+    "-46": 3963,
+    "-45": 4534,
+    "-44": -199,
+    "-43": -3318,
+    "-42": -3492,
+    "-41": -3666,
+    "-40": -3833,
+    "-39": -3972,
+    "-38": -4082,
+    "-37": -4273,
+    "-36": -4436,
+    "-35": -4571,
+    "-34": -4676,
+    "-33": -4861,
+    "-32": -5019,
+    "-31": -5148,
+    "-30": -5271,
+    "-29": -5393,
+    "-28": -5568,
+    "-27": -5714,
+    "-26": -5832,
+    "-25": -5991,
+    "-24": -6123,
+    "-23": -6307,
+    "-22": -6461,
+    "-21": -6616
+   },
+   "lot": 19
+  },
+  "B10": {
+   "path": {
+    "-52": 18,
+    "-51": 52,
+    "-50": 1938,
+    "-49": 3866,
+    "-48": 5672,
+    "-47": 7520,
+    "-46": 9398,
+    "-45": 11333,
+    "-44": 11347,
+    "-43": 9143,
+    "-42": 6905,
+    "-41": 4801,
+    "-40": 2648,
+    "-39": 448,
+    "-38": -1802,
+    "-37": -1780,
+    "-36": -1758,
+    "-35": -1735,
+    "-34": -1710,
+    "-33": -1685,
+    "-32": -1673,
+    "-31": -1645,
+    "-30": -1630,
+    "-29": -1615,
+    "-28": -1598,
+    "-27": -1581,
+    "-26": -1548,
+    "-25": -1527,
+    "-24": -1506,
+    "-23": -1483,
+    "-22": -1460,
+    "-21": -1450
+   },
+   "lot": 1911
+  }
+ },
+ "warned": {
+  "B01": "week 1: Shop open and tidy. Fewer cartons than the stock list.",
+  "B04": "week 1: Yard busy. The clerk keeps a list of builders and contractors who buy on three weeks' credit.",
+  "B09": "week 3: Yard full. The owner shows certificates. The last one isn't countersigned."
+ },
+ "stage": {
+  "B08": {
+   "base": 7355.0,
+   "given": 0.0
+  }
+ },
+ "harsh_log": [
+  {
+   "week": 1,
+   "borrower": "B04",
+   "what": "security registered"
+  },
+  {
+   "week": 1,
+   "borrower": "B01",
+   "what": "security registered"
+  },
+  {
+   "week": 5,
+   "borrower": "B09",
+   "what": "limit 6335 -> 4980 under drawn 6975"
+  },
+  {
+   "week": 5,
+   "borrower": "B09",
+   "what": "security registered"
+  }
+ ],
+ "outlook_windows": {
+  "2": 2,
+  "6": 6,
+  "10": 10
+ },
+ "stopped_seen": [
+  "B01",
+  "B09",
+  "B08",
+  "B04"
+ ]
+}
