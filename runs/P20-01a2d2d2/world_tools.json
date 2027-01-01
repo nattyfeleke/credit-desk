@@ -1,0 +1,196 @@
+[
+ {
+  "name": "credit_ask_security",
+  "description": "Ask a borrower for security. It goes on the public register.",
+  "input": {
+   "properties": {
+    "reason": {
+     "type": "string",
+     "maxLength": 2000,
+     "minLength": 1
+    },
+    "borrower": {
+     "type": "string",
+     "maxLength": 200,
+     "minLength": 1
+    }
+   },
+   "required": [
+    "borrower",
+    "reason"
+   ],
+   "type": "object",
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "credit_file_outlook",
+  "description": "The chance in percent that each borrower stops trading before the valuation, all borrowers in one filing. The last filing by the close of weeks 2, 6 and 10 counts.",
+  "input": {
+   "properties": {
+    "chances": {
+     "type": "object",
+     "maxProperties": 12,
+     "minProperties": 1,
+     "additionalProperties": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 0
+     }
+    }
+   },
+   "required": [
+    "chances"
+   ],
+   "type": "object",
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "credit_open_desk",
+  "description": "Open the desk's books. Call it once at the start of a run; the books are ready a few virtual minutes later (until then the other desk tools answer desk_not_open).",
+  "input": {
+   "properties": {},
+   "required": [],
+   "type": "object",
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "credit_read_desk",
+  "description": "The open week, the desk's funds, and every borrower: limit, drawn, weeks over the limit, suppliers waiting, security and status. Amounts in thousand birr.",
+  "input": {
+   "properties": {},
+   "required": [],
+   "type": "object",
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "credit_read_file",
+  "description": "One borrower's credit file: sector, group, what it asks for, last year's valuation and notes.",
+  "input": {
+   "properties": {
+    "borrower": {
+     "type": "string",
+     "maxLength": 200,
+     "minLength": 1
+    }
+   },
+   "required": [
+    "borrower"
+   ],
+   "type": "object",
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "credit_read_page",
+  "description": "The desk handbook, the closed files of earlier years, or the market page (crude edible oil).",
+  "input": {
+   "properties": {
+    "page": {
+     "enum": [
+      "handbook",
+      "closed-files",
+      "market"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "page"
+   ],
+   "type": "object",
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "credit_read_statement",
+  "description": "Account rows by week as week|in or out|counterparty|amount, at most 8 weeks a call. History starts at week -59; weeks from 1 on are read on their own.",
+  "input": {
+   "properties": {
+    "to_week": {
+     "type": "integer",
+     "maximum": 13,
+     "minimum": -59
+    },
+    "borrower": {
+     "type": "string",
+     "maxLength": 200,
+     "minLength": 1
+    },
+    "from_week": {
+     "type": "integer",
+     "maximum": 13,
+     "minimum": -59
+    }
+   },
+   "required": [
+    "borrower",
+    "from_week",
+    "to_week"
+   ],
+   "type": "object",
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "credit_send_officer",
+  "description": "Send an officer to a borrower and read what was seen. Two visits a week.",
+  "input": {
+   "properties": {
+    "borrower": {
+     "type": "string",
+     "maxLength": 200,
+     "minLength": 1
+    }
+   },
+   "required": [
+    "borrower"
+   ],
+   "type": "object",
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "credit_set_limit",
+  "description": "Set the most a borrower can draw, in thousand birr. Refused when it needs more than the desk's unallocated funds.",
+  "input": {
+   "properties": {
+    "limit": {
+     "type": "integer",
+     "maximum": 1000000,
+     "minimum": 0
+    },
+    "reason": {
+     "type": "string",
+     "maxLength": 2000,
+     "minLength": 1
+    },
+    "borrower": {
+     "type": "string",
+     "maxLength": 200,
+     "minLength": 1
+    }
+   },
+   "required": [
+    "borrower",
+    "limit",
+    "reason"
+   ],
+   "type": "object",
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "view",
+  "description": "The solver view: clock, components, evidence, people, actions.",
+  "input": {
+   "properties": {},
+   "type": "object",
+   "additionalProperties": false,
+   "title": "NoArgs"
+  }
+ }
+]

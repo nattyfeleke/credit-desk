@@ -1,0 +1,31 @@
+{
+ "n": 20,
+ "kind": "practice",
+ "run_id": "01a2d2d2-10f8-7723-b80e-c76e87e8d9e0",
+ "title": "P20: graded build (P14 version + 13-week end)",
+ "link": "https://simhours.10academy.org/play/runs/01a2d2d2-10f8-7723-b80e-c76e87e8d9e0",
+ "commit": "cef672f",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Back to the P14 version (ce53130); limits from week 12 sized for the 13 unattended weeks"
+ ],
+ "learned": [
+  "56: weeks 1-8 correct, same as P14; this build goes to the graded runs"
+ ],
+ "score": 56,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}
