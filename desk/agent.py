@@ -39,7 +39,7 @@ OUTLOOK_WEEKS = (2, 6, 10)
 
 
 SEASON_AHEAD = 5  # weeks of last year's seasonal rise a limit is set ahead for
-RUNWAY, RUNWAY_END = 3, 8  # weeks of drawn growth a limit must cover; from week 12 the book runs on unattended
+RUNWAY, RUNWAY_END = 3, 13  # weeks of drawn growth a limit must cover; from week 12 the book runs on unattended
 
 
 def plan_visits(week: int, book: dict, bands: dict, visited: dict, warned: dict, files: dict) -> list[tuple[str, str]]:
