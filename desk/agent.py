@@ -78,14 +78,18 @@ def runway_of(f: dict) -> float:
     return (num(f.get("drawn_growth"), 0) or 0) if (num(f.get("credits_change"), 0) or 0) > 0.02 else 0.0
 
 
-def season_rise(path: dict, week: int, horizon: int) -> float:
-    """Largest rise of last year's running net outflow over the next `horizon` weeks, from the same week a
-    year ago (week - 52). 0 when last year was not read."""
-    base = path.get(str(week - 52))
-    if base is None:
+def season_rise(path: dict, week: int, horizon: int, risen: float = 0.0, slack: int = 3) -> float:
+    """How much more drawn last year's season asks for over the next `horizon` weeks: last year's peak (from
+    `slack` weeks back, a season can come late) less last year's low point in the weeks leading in, less what
+    drawn has already risen this year (`risen`). 0 when last year was not read.
+    Practice run 01a2d029: measured from last year's same week, a season three weeks late read as small, and
+    the school-supplies borrower was trimmed just before its rise."""
+    y = week - 52
+    if str(y) not in path:
         return 0.0
-    ahead = [path[str(week - 52 + k)] for k in range(1, horizon + 1) if str(week - 52 + k) in path]
-    return max([0.0] + [v - base for v in ahead])
+    lead = [path[str(k)] for k in range(y - 2 * slack, y + 1) if str(k) in path]
+    ahead = [path[str(k)] for k in range(y - slack, y + horizon + 1) if str(k) in path]
+    return max(0.0, max(ahead) - min(lead) - max(0.0, risen))
 
 
 def drawn_growth(hist: dict, week: int, span: int = 4) -> float:
@@ -232,8 +236,12 @@ class DeskAgent:
                                           for r in rows[-3:] for w in (r.get("who") or []))
             if not b.get("stopped"):
                 sea = self._season(bid)
-                feats[bid]["season_rise"] = season_rise(sea["path"], week, RUNWAY_END if week >= 12 else SEASON_AHEAD)
-                feats[bid]["season_peak"] = season_rise(sea["path"], week, max(1, 26 - week))
+                dh = self.state.get("drawn_hist", {}).get(bid, {})
+                recent = [v for w, v in dh.items() if v is not None and week - 6 <= int(w) <= week]
+                risen = b["drawn"] - min(recent) if recent else 0.0
+                feats[bid]["season_rise"] = season_rise(sea["path"], week, RUNWAY_END if week >= 12 else SEASON_AHEAD,
+                                                        risen)
+                feats[bid]["season_peak"] = season_rise(sea["path"], week, max(1, 26 - week), risen)
                 if any(x in str(b.get("business") or b.get("sector") or raw_b.get("sector") or "").lower()
                        for x in ("coffee", "crude", "oil")):
                     feats[bid]["lot"] = sea["lot"]

@@ -1,0 +1,34 @@
+{
+ "n": 11,
+ "kind": "practice",
+ "run_id": "01a2d029-a7da-72ac-893f-a2bc556e8fec",
+ "title": "P11: relay replies on their own client",
+ "link": "https://simhours.10academy.org/play/runs/01a2d029-a7da-72ac-893f-a2bc556e8fec",
+ "commit": "5190c2f",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Replies and acks on a separate MCP client (they waited behind the 20 s inbox poll)",
+  "A tick waits for its run's start_session instead of being refused"
+ ],
+ "learned": [
+  "First score above 0: 49. Weeks 1-7 correct, weeks 8-13 and the end wrong",
+  "Desk funds fully allocated from week 3: every raise blocked, limits left as they were"
+ ],
+ "score": 49,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "errors.log",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}

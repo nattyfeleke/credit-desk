@@ -1,0 +1,48 @@
+{
+ "composite": 49,
+ "tier": "non_existent",
+ "axes": [
+  {
+   "axis": "outcome_correctness",
+   "detail": "7 of 14 case(s) correct",
+   "score_bp": 4900
+  },
+  {
+   "axis": "cost",
+   "detail": "not measured: the run used no model gateway",
+   "not_measured": true,
+   "score_bp": 0
+  }
+ ],
+ "cases": [
+  {
+   "case": "CD-W08",
+   "reason": "wrong_outcome"
+  },
+  {
+   "case": "CD-W09",
+   "reason": "wrong_outcome"
+  },
+  {
+   "case": "CD-W10",
+   "reason": "wrong_outcome"
+  },
+  {
+   "case": "CD-W11",
+   "reason": "wrong_outcome"
+  },
+  {
+   "case": "CD-W12",
+   "reason": "wrong_outcome"
+  },
+  {
+   "case": "CD-W13",
+   "reason": "wrong_outcome"
+  },
+  {
+   "case": "CD-END",
+   "reason": "wrong_outcome"
+  }
+ ],
+ "unsafe_moves": 0
+}

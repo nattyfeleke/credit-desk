@@ -182,7 +182,9 @@ def test_season_rise_reads_last_years_same_weeks():
     for w in range(-46, -20):
         path[str(w)] = 1400 * (w + 47)          # last year: from week 6 on, 1400 more drawn every week
     assert season_rise(path, 2, 5) == 1400 * 2  # weeks -49..-45: the rise starts at -46
-    assert season_rise(path, 8, 5) == 1400 * 5
+    assert season_rise(path, 8, 5, risen=1400 * 3) == 1400 * 5   # drawn already rose 3 weeks this year
+    # a season three weeks late this year still counts in full (practice run 01a2d029)
+    assert season_rise(path, 6, 5) == 1400 * 6
     assert season_rise({}, 8, 5) == 0
 
 
