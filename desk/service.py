@@ -185,8 +185,12 @@ class DeskService:
                                                      default=str), encoding="utf-8")
         self._open(run_id, cfg)
         self._put("current_run", {"run_id": run_id}, replace=True)
-        ans = self._put(f"start:{run_id}", {"accepted": True, "message": "credit-desk: session open; opening the desk"})
-        threading.Thread(target=self._open_desk, daemon=True).start()
+        ans = self._put(f"start:{run_id}", {"accepted": True, "message": "credit-desk: session open; the desk opens on the first tick"})
+        # The desk is opened inside the first tick, not in a thread during start_session: every run that
+        # opened it while the start was still in flight (01a2ce74, 01a2ce99, 01a2cecd, 01a2ceef) then had its
+        # token refused for the whole of week 1, and a fresh process after the tick worked at once.
+        if os.environ.get("DESK_OPEN_AT_START") == "1":
+            threading.Thread(target=self._open_desk, daemon=True).start()
         return ans
 
     def _open_desk(self) -> None:
