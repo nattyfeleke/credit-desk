@@ -12,6 +12,7 @@ from __future__ import annotations
 import itertools
 import json
 import threading
+import time
 from typing import Any
 
 import httpx
@@ -21,6 +22,9 @@ class MCPError(Exception):
     def __init__(self, code: str, message: str = ""):
         super().__init__(f"{code}: {message}"[:300])
         self.code, self.message = code, message
+
+
+REFUSED_BACKOFF_S = (0, 5, 15, 30, None)  # waits before each fresh session after a refused token; None = give up
 
 
 class MCPClient:
@@ -41,25 +45,39 @@ class MCPClient:
         return h
 
     def _post(self, msg: dict, timeout: float | None = None) -> dict | None:
-        r = self.http.post(self.url, headers=self._headers(), content=json.dumps(msg),
-                           timeout=timeout if timeout is not None else httpx.USE_CLIENT_DEFAULT)
-        if r.status_code == 401:
-            raise MCPError("unauthenticated", "the server refused the token")
-        if r.status_code >= 400:
-            raise MCPError(f"http_{r.status_code}", r.text[:200])
-        sid = r.headers.get("mcp-session-id")
-        if sid:
-            self.session_id = sid
-        if "id" not in msg or not r.content:
-            return None
-        if r.headers.get("content-type", "").startswith("text/event-stream"):
-            for line in r.text.splitlines():
-                if line.startswith("data:"):
-                    data = json.loads(line[5:].strip())
-                    if data.get("id") == msg["id"]:
-                        return data
-            raise MCPError("bad_response", "no answer in the event stream")
-        return r.json()
+        """One request with a hard deadline. An event stream is read line by line and left as soon as our
+        answer is in it: the read timeout only counts the gap between chunks, so a stream kept open with
+        pings never timed out (practice run 01a2ce99: the open thread hung for minutes)."""
+        tmo = timeout if timeout is not None else self._timeout
+        deadline = time.monotonic() + tmo
+        with self.http.stream("POST", self.url, headers=self._headers(), content=json.dumps(msg),
+                              timeout=httpx.Timeout(tmo)) as r:
+            if r.status_code == 401:
+                raise MCPError("unauthenticated", "the server refused the token")
+            if r.status_code >= 400:
+                r.read()
+                raise MCPError(f"http_{r.status_code}", r.text[:200])
+            sid = r.headers.get("mcp-session-id")
+            if sid:
+                self.session_id = sid
+            if "id" not in msg:
+                return None
+            if r.headers.get("content-type", "").startswith("text/event-stream"):
+                for line in r.iter_lines():
+                    if line.startswith("data:"):
+                        try:
+                            data = json.loads(line[5:].strip())
+                        except ValueError:
+                            data = {}
+                        if isinstance(data, dict) and data.get("id") == msg["id"]:
+                            return data
+                    if time.monotonic() > deadline:
+                        raise MCPError("network", f"no answer in the event stream after {tmo:.0f} s")
+                raise MCPError("bad_response", "no answer in the event stream")
+            r.read()
+            if not r.content:
+                return None
+            return r.json()
 
     def _rpc(self, method: str, params: dict, timeout: float | None = None) -> Any:
         msg = {"jsonrpc": "2.0", "id": next(self._ids), "method": method, "params": params}
@@ -98,18 +116,20 @@ class MCPClient:
 
     def call(self, name: str, arguments: dict, timeout: float | None = None) -> Any:
         """Call a tool and return its data. Sim Hours tools answer {ok, data, error}; others plain content.
-        A refused token is retried once on a fresh MCP session (a stale or raced session id)."""
+        A refused token is retried on a fresh MCP session, after 0, 5, 15 and 30 s: the world binds a token to
+        one session, and a new session was taken a few minutes later (practice runs 01a2ce74, 01a2ce99)."""
         try:
             with self._lock:
-                try:
-                    self.initialize()
-                    res = self._rpc("tools/call", {"name": name, "arguments": arguments}, timeout) or {}
-                except MCPError as exc:
-                    if exc.code != "unauthenticated":
-                        raise
-                    self._reset()
-                    self.initialize()
-                    res = self._rpc("tools/call", {"name": name, "arguments": arguments}, timeout) or {}
+                for wait in REFUSED_BACKOFF_S:
+                    try:
+                        self.initialize()
+                        res = self._rpc("tools/call", {"name": name, "arguments": arguments}, timeout) or {}
+                        break
+                    except MCPError as exc:
+                        if exc.code != "unauthenticated" or wait is None:
+                            raise
+                        self._reset()
+                        time.sleep(wait)
         except httpx.HTTPError as exc:  # a timeout or a dropped connection is an answer too: "no answer"
             raise MCPError("network", f"{type(exc).__name__}: {exc}"[:200]) from exc
         body = res.get("structuredContent")
