@@ -1,0 +1,33 @@
+{
+ "n": 18,
+ "kind": "practice",
+ "run_id": "01a2d27b-0f06-7048-9f7e-e62c72e26489",
+ "title": "P18: fast reply, trim to need, 13-week end",
+ "link": "https://simhours.10academy.org/play/runs/01a2d27b-0f06-7048-9f7e-e62c72e26489",
+ "commit": "6bc91f3",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Reply accepted at once; unused room trimmed to today's need; from week 12 limits sized for 13 unattended weeks"
+ ],
+ "learned": [
+  "0 of 14: trimmed to today's need, a seasonal borrower was cut in week 2 (6,186 -> 4,328) and ran over its limit in its season; reverted",
+  "Week 1 still refused on some runs; the redo covers it"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "errors.log",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}
