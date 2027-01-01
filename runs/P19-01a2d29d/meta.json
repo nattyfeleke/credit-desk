@@ -1,0 +1,32 @@
+{
+ "n": 19,
+ "kind": "practice",
+ "run_id": "01a2d29d-e054-733c-997a-20e210b214a7",
+ "title": "P19: season room kept again",
+ "link": "https://simhours.10academy.org/play/runs/01a2d29d-e054-733c-997a-20e210b214a7",
+ "commit": "a2a33b5",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Reverted the trim to today's need (season room kept)"
+ ],
+ "learned": [
+  "0 of 14 in a new world (funds 54,367): a metal-works survivor trimmed in week 1 by the wider under-85% rule",
+  "Versions after P14 scored 0,0,42,0,0; P11-P14 scored 49,0,63,56: graded runs go on the P14 version"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}
