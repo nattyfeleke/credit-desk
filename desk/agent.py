@@ -428,14 +428,17 @@ class DeskAgent:
         free = caps.free if caps.free is not None else caps.funds - total_exposure(book)
         want = sum(max(0.0, decisions[k]["limit"] - book[k]["limit"]) for k in bands)
         if want > free:
-            slack = sorted((k for k, band in bands.items() if band != "red"
-                            and book[k]["limit"] > 0 and book[k]["drawn"] / book[k]["limit"] < 0.75
+            # tutor, 2027-01-01: a desk that leaves limits as they are is wrong every week. Over its funds, the
+            # unused room moves to the borrowers that need it: low-use borrowers, and records-only red ones
+            # (held at what they will need, never below drawn, so not a harsh step)
+            slack = sorted((k for k, band in bands.items() if (band != "red" or k not in warned)
+                            and book[k]["limit"] > 0 and book[k]["drawn"] / book[k]["limit"] < 0.85
                             and decisions[k]["limit"] <= book[k]["limit"]),
-                           key=lambda k: book[k]["drawn"] / book[k]["limit"])
+                           key=lambda k: (bands[k] != "red", book[k]["drawn"] / book[k]["limit"]))
             for k in slack:
                 if want <= free:
                     break
-                floor = max(keep[k], math.ceil(book[k]["drawn"] * 1.15))
+                floor = max(keep[k], math.ceil(book[k]["drawn"] * 1.10))
                 if decisions[k]["limit"] > floor:
                     gain = decisions[k]["limit"] - floor
                     rows.setdefault(k, []).append({"name": "free_funds", "ok": False, "detail":

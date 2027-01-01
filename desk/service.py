@@ -381,7 +381,7 @@ def redo_week1(svc: "DeskService") -> None:
         svc._open(rid, cfg)
         svc._put("current_run", {"run_id": rid}, replace=True)
         wait, svc.deliver_wait_s = svc.deliver_wait_s, 400.0
-        out = svc.deliver({"event_id": f"{note['event_id']}-redo", "kind": "tick", "payload": {"note": "week 1 redo"}})
+        out = svc.deliver({"event_id": f"{note['event_id']}-redo", "kind": "tick", "payload": {"note": "week 1 redo", "week": 1}})
         svc.deliver_wait_s = wait
         print(f"week 1 redone on run {rid}: {str(out.get('summary'))[:200]}", flush=True)
     except Exception:
