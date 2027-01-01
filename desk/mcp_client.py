@@ -35,6 +35,7 @@ class MCPClient:
         self.session_id: str | None = None
         self._ids = itertools.count(1)
         self._ready = False
+        self.backoff = REFUSED_BACKOFF_S
         self._lock = threading.RLock()  # one request at a time: the world binds a token to one MCP session
 
     def _headers(self) -> dict:
@@ -120,7 +121,7 @@ class MCPClient:
         one session, and a new session was taken a few minutes later (practice runs 01a2ce74, 01a2ce99)."""
         try:
             with self._lock:
-                for wait in REFUSED_BACKOFF_S:
+                for wait in self.backoff:
                     try:
                         self.initialize()
                         res = self._rpc("tools/call", {"name": name, "arguments": arguments}, timeout) or {}

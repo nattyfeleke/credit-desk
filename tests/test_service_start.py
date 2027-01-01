@@ -55,3 +55,18 @@ def test_statement_pipe_rows():
     rows = statement_rows({"rows": ["-1|in|Merkato buyer|1200", "-1|out|Supplier X|900", "0|in|Merkato buyer|1100"]})
     assert [(r["week"], r["in"], r["out"]) for r in rows] == [(-1, 1200, 900), (0, 1100, 0)]
     assert statement_rows("w|x\n3|in|A|10\n3|out|B|4")[0]["in"] == 10
+
+
+def test_week1_redo_runs_in_a_fresh_process_before_the_relay(tmp_path, monkeypatch):
+    import json as _j
+    import desk.service as S
+    from desk.fake_desk import FakeDesk
+    d = FakeDesk()
+    monkeypatch.setattr(S, "REDO", tmp_path / "redo_week1.json")
+    svc = S.DeskService(tmp_path, world_factory=lambda cfg: d, models_factory=lambda t: None)
+    (tmp_path / "r1").mkdir()
+    (tmp_path / "r1" / "session.json").write_text(_j.dumps({"run_id": "r1", "mcp_url": "x", "operator_token": "y"}))
+    S.REDO.write_text(_j.dumps({"run_id": "r1", "event_id": "CD-W01"}))
+    S.redo_week1(svc)
+    assert not S.REDO.exists()
+    assert svc.agent.state["weeks_done"] == [1]

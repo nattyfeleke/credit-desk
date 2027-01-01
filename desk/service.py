@@ -148,6 +148,8 @@ class DeskService:
         self.run_id = run_id
         tags = [os.environ.get("DESK_TAG", "practice")]
         world = self.world_factory(cfg)
+        if isinstance(world, MCPClient) and not (state / "state.json").exists():
+            world.backoff = (0, 3, None)   # week 1: fail fast; the restart and redo fix it (see deliver)
         tracer = Tracer(run_id, tags=tags, model=os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL),
                         prompt_version=VERSION)
         caller = world.call if isinstance(world, MCPClient) else world   # tests pass a FakeDesk (callable)
@@ -224,6 +226,14 @@ class DeskService:
                 box["ans"] = self._put(key, {"event_id": eid, "status": "handled", "summary": summary[:2000]}, replace=True)
             except Exception as exc:
                 (self.base / self.run_id / "errors.log").open("a", encoding="utf-8").write(traceback.format_exc() + "\n")
+                if "unauthenticated" in str(exc) and not self.agent.state.get("weeks_done") \
+                        and os.environ.get("DESK_SELF_RESTART", "1") == "1":
+                    # Week 1 refused: the one fix that always worked is a fresh process that works the week
+                    # before it connects to the relay (practice runs 01a2ce74 .. 01a2d008). Leave a note, exit;
+                    # the loop in tmux starts the service again and main() redoes the week first.
+                    REDO.write_text(json.dumps({"run_id": self.run_id, "event_id": eid}), encoding="utf-8")
+                    print(f"week 1 refused on run {self.run_id}: restarting to redo it", flush=True)
+                    os._exit(3)
                 box["ans"] = self._put(key, {"event_id": eid, "status": "accepted",
                                              "summary": f"error: {str(exc)[:300]}"}, replace=True)
             finally:
@@ -343,6 +353,28 @@ class Relay:
                 return
 
 
+REDO = ROOT / "var" / "redo_week1.json"
+
+
+def redo_week1(svc: "DeskService") -> None:
+    """Work a refused week 1 in this fresh process, before the relay connects (see deliver)."""
+    if not REDO.exists():
+        return
+    try:
+        note = json.loads(REDO.read_text(encoding="utf-8"))
+        REDO.unlink()
+        rid = note["run_id"]
+        cfg = json.loads((svc.base / rid / "session.json").read_text(encoding="utf-8"))
+        svc._open(rid, cfg)
+        svc._put("current_run", {"run_id": rid}, replace=True)
+        wait, svc.deliver_wait_s = svc.deliver_wait_s, 400.0
+        out = svc.deliver({"event_id": f"{note['event_id']}-redo", "kind": "tick", "payload": {"note": "week 1 redo"}})
+        svc.deliver_wait_s = wait
+        print(f"week 1 redone on run {rid}: {str(out.get('summary'))[:200]}", flush=True)
+    except Exception:
+        print("week 1 redo failed:\n" + traceback.format_exc(), flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Serve the credit desk over the Sim Hours relay")
     ap.add_argument("--state", default=str(ROOT / "var" / "runs"))
@@ -354,6 +386,7 @@ def main() -> None:
     if not url or not key:
         raise SystemExit("set DESK_RELAY_URL and DESK_RELAY_KEY in .env (never committed)")
     svc = DeskService(Path(a.state))
+    redo_week1(svc)
     m = ModelClient(providers=None)
     print(f"credit-desk {VERSION}: relay connected; models: {m.names or 'none (code fallback)'}; "
           f"tracing: {'on' if os.environ.get('LANGFUSE_PUBLIC_KEY') else 'off'}", flush=True)

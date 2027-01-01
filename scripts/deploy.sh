@@ -14,6 +14,6 @@ ssh "$HOST" "cd ~/credit-desk && tar xzf ~/credit-desk-deploy.tgz && export PATH
   if tmux has-session -t desk 2>/dev/null && [ -n \"\$(find var/runs -maxdepth 2 -name events.jsonl -mmin -3 2>/dev/null)\" ]; then
     echo 'a run is playing (ticks in the last 3 minutes): code copied, restart skipped'; exit 0; fi;
   tmux kill-session -t desk 2>/dev/null || true; sleep 1;
-  tmux new-session -d -s desk \"export PATH=\\\$HOME/.local/bin:\\\$PATH; DESK_TAG=$TAG uv run python -m desk.service 2>&1 | tee -a ~/credit-desk/desk.log\";
+  tmux new-session -d -s desk \"export PATH=\\\$HOME/.local/bin:\\\$PATH; while true; do DESK_TAG=$TAG uv run python -m desk.service 2>&1 | tee -a ~/credit-desk/desk.log; sleep 2; done\";
   sleep 8; tmux ls; tail -1 desk.log | grep -o 'tracing: [a-z]*'"
 echo "deployed $COMMIT ($TAG)"
