@@ -57,9 +57,11 @@ def pipe_rows(data: Any) -> list[dict]:
         row = weeks.setdefault(w, {"week": w, "in": 0.0, "out": 0.0, "drawn": None, "note": "", "parties": {}})
         row[kind] += amt
         row["parties"][who] = row["parties"].get(who, 0) + (amt if kind == "in" else -amt)
+        row.setdefault("who", set()).add(who)
     out = []
     for w in sorted(weeks):
         r = weeks.pop(w)
+        r["who"] = sorted(r.get("who") or [])
         top = sorted(r.pop("parties").items(), key=lambda kv: -abs(kv[1]))[:3]
         r["note"] = ", ".join(f"{k} {v:+.0f}" for k, v in top)[:80]
         out.append(r)
@@ -119,7 +121,8 @@ BAD_WORDS = re.compile(r"thin|late|arrear|below|unpaid|bounced|returned|closed|e
                        r"cannot|can't|struggl|laid off|behind|overdue|sold|missing|lower than", re.I)
 # signs the closed files tie to a stop, whatever else the officer saw (a full yard does not cancel them)
 WARN_SIGNS = re.compile(r"fewer \w+ than|tills? (?:are |is )?closed|moved to another office|paid nothing|"
-                        r"pays? no one|cash withdrawn|withdrawn at head office|matching sums|no advance", re.I)
+                        r"pays? no one|cash withdrawn|withdrawn at head office|matching sums|no advance|"
+                        r"isn'?t countersigned|not countersigned|weeks'? credit", re.I)
 GOOD_WORDS = re.compile(r"match|healthy|busy|full|steady|growing|on time|as stated|good|strong", re.I)
 
 
@@ -135,6 +138,8 @@ def risk_band(f: dict, visit: str | None) -> str:
     red = ((falls >= 3 and change <= -0.08) or change <= -0.15
            or (f.get("weeks_pinned", 0) >= 3 and f.get("drawn_only_up") and change < 0)
            or (weak and bad_visit))
+    if red and f.get("protect"):  # the records alone don't override a confirmed plan; a warning sign still does
+        return "amber"
     if red:
         return "red"
     if weak or bad_visit or (f.get("weeks_over_limit", 0) or 0) >= 1:

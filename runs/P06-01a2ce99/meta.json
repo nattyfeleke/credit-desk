@@ -1,0 +1,45 @@
+{
+ "n": 6,
+ "kind": "practice",
+ "run_id": "01a2ce99-704e-7162-9ac5-a346eff2a3c9",
+ "title": "v4 desk funds, season, lots, lessons",
+ "link": "https://simhours.10academy.org/play/runs/01a2ce99-704e-7162-9ac5-a346eff2a3c9",
+ "commit": "1bd3fa4",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "Free funds from the desk's own unallocated figure; a raise is held while it is 0 or less",
+  "A desk answer with an error (over_the_desk_funds) is a failed move, not a recorded one",
+  "Raises ranked by urgency: weeks over the limit, then suppliers waiting",
+  "Last year's statements (weeks -52..-21): seasonal rise ahead and last year's peak guard cuts; purchase lot for coffee and oil",
+  "Closed-file lessons in the analyst, workout and reviewer prompts; warning signs in visits rate red",
+  "Reply to a tick within 8 s"
+ ],
+ "learned": [
+  "5 stopped (was 4): B02, B03, B08 in the quarter; B05 week 17, B04 week 18",
+  "The seasonal borrower (B07 school supplies) survived this time: last year's peak kept its room",
+  "feed_need raised the two failing wholesalers (B05, B08) because their drawn was growing: their receipts were flat (B05) or down 17% (B08)",
+  "The workout agent cut the coffee exporter with a confirmed buyer's advance (B04) to drawn: its lots no longer fit and it stopped after the quarter",
+  "The borrower asking to sell to small builders (B02) was cut to drawn; closed file 2 says a tenth first, then steps",
+  "The model planned visits badly: B02 seen 9 times, B01, B07, B10 never, B05 only in week 10",
+  "Same borrower types as P05 with the ids shuffled: general wholesale asking for branches and steel wholesale both stopped again",
+  "no_answer came back on 5 weeks although every reply went out within 8 s: no_answer is not the reply time",
+  "Week 1: an event stream held open by pings hung the open thread and a second session on the token was refused; redone by hand"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "errors.log",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}

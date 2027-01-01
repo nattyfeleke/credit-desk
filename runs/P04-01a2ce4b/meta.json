@@ -10,8 +10,8 @@
   "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
  ],
  "changes": [
-  "Week 1: token refused after the desk opened (race between the open thread and the tick); MCP lock added mid-run",
-  "All P03 fixes in place from week 2"
+  "All P03 tool fixes from week 1",
+  "MCP lock: one request at a time on the world session"
  ],
  "score": 0,
  "files": [
@@ -26,5 +26,11 @@
   "errors.log",
   "world_tools.json",
   "start_shape.json"
+ ],
+ "learned": [
+  "6 of 10 borrowers stopped: the analyst cut healthy borrowers on visit words, and limits under drawn push a borrower over its limit (5 weeks over = stop)",
+  "7 security asks counted as harsh steps and trimmed the desk's funds",
+  "B06 stopped in week 14 and B07 in week 24, after our last move: the book is valued 13 weeks after the quarter, so final limits must leave room",
+  "Weeks 2, 5 and 6 got no answer: the week took longer than the reply wait"
  ]
 }

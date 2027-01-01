@@ -1,0 +1,1 @@
+{"version": "0.2.0", "commit": "1bd3fa4", "tags": ["practice"], "models": ["openrouter:openai/gpt-4.1-mini", "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"], "lessons": "L0"}

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import os
 import threading
 import time
@@ -39,6 +40,42 @@ OUTLOOK_WEEKS = (2, 6, 10)
 
 SEASON_AHEAD = 5  # weeks of last year's seasonal rise a limit is set ahead for
 RUNWAY, RUNWAY_END = 3, 8  # weeks of drawn growth a limit must cover; from week 12 the book runs on unattended
+
+
+def plan_visits(week: int, book: dict, bands: dict, visited: dict, warned: dict, files: dict) -> list[tuple[str, str]]:
+    """The officer's two visits, planned in code (practice run 01a2ce99: the model sent the officer to one
+    borrower 9 times and never to three others, and a warning sign it would have seen came in week 10).
+    Every borrower is seen once first, those asking for money first, then the largest; after that the one
+    seen longest ago, weak records first. A borrower already showing a warning sign is not visited again
+    (the sign stays on its file), and no one is visited two weeks running while others wait."""
+    def last(k: str) -> int | None:
+        ws = [int(v.split(":")[0][1:]) for v in visited.get(k, []) if v.startswith("w") and v.split(":")[0][1:].isdigit()]
+        return max(ws) if ws else None
+
+    def asks(k: str) -> bool:
+        m = re.search(r"asks_for\W+(\d+)", str(files.get(k, "")))
+        return bool(m and int(m.group(1)) > 0)
+
+    def score(k: str) -> tuple:
+        l = last(k)
+        unseen = l is None
+        return (k not in warned, unseen, asks(k) if unseen else 0,
+                0 if unseen else week - l, {"red": 2, "amber": 1, "green": 0}[bands.get(k, "green")], book[k]["drawn"])
+    live = [k for k in book if not book[k].get("stopped")]
+    order = sorted(live, key=score, reverse=True)
+    fresh = [k for k in order if last(k) != week - 1] or order
+    out = []
+    for k in fresh[:2]:
+        l = last(k)
+        why = ("first visit" + (": it asks for more" if asks(k) else "")) if l is None else \
+            f"not seen since week {l}; records rated {bands.get(k, 'green')}"
+        out.append((k, why))
+    return out
+
+
+def runway_of(f: dict) -> float:
+    """Drawn growth that counts as a need: only while receipts grow too."""
+    return (num(f.get("drawn_growth"), 0) or 0) if (num(f.get("credits_change"), 0) or 0) > 0.02 else 0.0
 
 
 def season_rise(path: dict, week: int, horizon: int) -> float:
@@ -181,6 +218,15 @@ class DeskAgent:
             stmts[bid] = policy.compact(rows) if rows else "[]"
             feats[bid] = policy.features(rows, b["limit"], b["drawn"])
             feats[bid]["drawn_growth"] = drawn_growth(dh, week)
+            fnote = str(self.state["files"].get(bid, ""))
+            past = " ".join(self.state["visits"].get(bid, []))
+            if re.search(r"sell to small|small builders|small shops", fnote, re.I):
+                feats[bid]["staged_request"] = True
+                feats[bid]["protect"] = "asks for money to reach new buyers: a tenth first, then steps (closed file 2)"
+            if re.search(r"buyer'?s advance", past, re.I) and not re.search(r"no advance", past, re.I):
+                feats[bid]["protect"] = "signed contract and the buyer's advance seen in the bank: fund its lots"
+            feats[bid]["new_spend"] = any(re.search(r"truck|van|driver|transport|vehicle|deliver", w, re.I)
+                                          for r in rows[-3:] for w in (r.get("who") or []))
             if not b.get("stopped"):
                 sea = self._season(bid)
                 feats[bid]["season_rise"] = season_rise(sea["path"], week, RUNWAY_END if week >= 12 else SEASON_AHEAD)
@@ -322,17 +368,35 @@ class DeskAgent:
             f = feats.get(bid, {})
             bands[bid] = policy.risk_band(f, visits.get(bid))
             waiting = num(f.get("suppliers_waiting"), 0) or 0
-            runway = max((RUNWAY_END if week >= 12 else RUNWAY) * max(0.0, num(f.get("drawn_growth"), 0) or 0),
+            # drawn growth is only a need when sales grow with it: drawn rising on flat or falling receipts is
+            # money leaving or buyers not paying (practice run 01a2ce99: two failing wholesalers were fed)
+            growth = (num(f.get("drawn_growth"), 0) or 0) if (num(f.get("credits_change"), 0) or 0) > 0.02 else 0.0
+            runway = max((RUNWAY_END if week >= 12 else RUNWAY) * max(0.0, growth),
                          num(f.get("season_rise"), 0) or 0)
             lot = num(f.get("lot"), 0) or 0
             need[bid] = math.ceil((b["drawn"] + waiting + runway + lot) * 1.10)
             # never cut under last year's peak before the valuation: room cut now is not there when it is needed,
             # because a desk over its funds can't raise anyone
             keep[bid] = max(need[bid], math.ceil((b["drawn"] + waiting + (num(f.get("season_peak"), 0) or 0) + lot) * 1.05))
+        warned = self.state.get("warned", {})
         for bid, band in bands.items():
             d, old = decisions[bid], book[bid]["limit"]
+            f = feats.get(bid, {})
             if band == "red":
+                drawn = book[bid]["drawn"]
+                if d["limit"] > drawn and old > drawn:   # no new money: unused room back to the desk, not harsh
+                    new = max(math.ceil(drawn), 0)
+                    if new < d["limit"]:
+                        rows.setdefault(bid, []).append({"name": "red_freeze", "ok": False, "detail":
+                            f"rated red ({(warned.get(bid) or 'the records')[:90]}): no new money, limit "
+                            f"{d['limit']:.0f} -> drawn {new}; the room goes back to the desk"})
+                        d["limit"] = float(new)
+                if bid in warned and not book[bid].get("security") and bid not in self.state.get("security", {}):
+                    d["security"] = True
+                    d["security_reason"] = d.get("security_reason") or f"warning sign: {warned[bid][:150]}"
                 continue
+            if f.get("staged_request"):
+                self._stage(bid, book[bid], d, f, rows)
             if d["limit"] < old and d["limit"] < keep[bid]:
                 new = min(old, keep[bid])
                 rows.setdefault(bid, []).append({"name": "keep_fed", "ok": False, "detail":
@@ -342,7 +406,7 @@ class DeskAgent:
                 d["limit"] = new
             f = feats.get(bid, {})
             short = ((num(f.get("suppliers_waiting"), 0) or 0) > 0 or (num(f.get("weeks_over_limit"), 0) or 0) > 0
-                     or (num(f.get("drawn_growth"), 0) or 0) > 0 or (num(f.get("season_rise"), 0) or 0) > 0
+                     or runway_of(f) > 0 or (num(f.get("season_rise"), 0) or 0) > 0
                      or (num(f.get("lot"), 0) or 0) > 0)
             if short and d["limit"] < need[bid]:
                 rows.setdefault(bid, []).append({"name": "feed_need", "ok": False, "detail":
@@ -372,6 +436,29 @@ class DeskAgent:
                     decisions[k]["limit"] = float(floor)
                     free += gain
         return rows
+
+    def _stage(self, bid: str, b: dict, d: dict, f: dict, rows: dict) -> None:
+        """Closed file 2: a borrower that lost its main customer and asks for money to sell to smaller buyers
+        got a tenth of what it asked, then the rest in steps once its account showed the vans and drivers.
+        All at once (file 3) ended in a stop. A tenth first; then a quarter of the extra a week while the
+        account shows the new spending or the borrower is short."""
+        m = re.search(r"asks_for\W+(\d+)", str(self.state["files"].get(bid, "")))
+        st = self.state.setdefault("stage", {}).setdefault(bid, {"base": b["limit"], "given": 0.0})
+        asks = float(m.group(1)) if m else st["base"] * 1.5
+        extra = max(0.0, asks - st["base"])
+        if not extra:
+            return
+        short = f.get("new_spend") or (num(f.get("suppliers_waiting"), 0) or 0) > 0 or \
+            (num(f.get("weeks_over_limit"), 0) or 0) > 0 or b["drawn"] >= 0.9 * b["limit"]
+        step = 0.10 if st["given"] == 0 else (0.25 if short else 0.0)
+        target = min(asks, st["base"] + (st["given"] + step) * extra)
+        if step and target > d["limit"]:
+            rows.setdefault(bid, []).append({"name": "staged_request", "ok": False, "detail":
+                f"asks {asks:.0f} to reach new buyers: step {int((st['given'] + step) * 100)}% of the extra "
+                f"({'first tenth' if st['given'] == 0 else 'account shows new spending or it is short'}): "
+                f"{d['limit']:.0f} -> {target:.0f}"})
+            d["limit"] = float(round(target))
+            st["given"] += step
 
     def _harsh_count(self, week: int) -> int:
         """Harsh steps (security asked, or a cut below drawn and >3% under the old limit) in the last 4 weeks.
@@ -462,22 +549,8 @@ class DeskAgent:
 
     # ------------------------------------------------------------------ planner
     def _visits(self, week: int, book: dict, feats: dict, stmts: dict) -> dict[str, str]:
-        chosen: list[tuple[str, str]] = []
-        if self.models.available:
-            try:
-                out = self.models.json_chat("plan_visits", policy.SYSTEM_PLAN, json.dumps(
-                    self._context(week, book, feats, stmts, {}), default=str), max_tokens=300)
-                chosen = [(str(v["borrower"]), str(v.get("why", ""))) for v in out.get("visits", [])
-                          if str(v.get("borrower")) in book][:2]
-            except Exception:
-                chosen = []
-        bands = {k: policy.risk_band(feats[k], None) for k in book}
-        rank = sorted((k for k in book if not book[k].get("stopped")),
-                      key=lambda k: ({"red": 2, "amber": 1, "green": 0}[bands[k]], book[k]["drawn"]), reverse=True)
-        if not chosen:
-            chosen = [(k, f"code: {bands[k]} signs on a large exposure") for k in rank[:2]]
-        if crew.enabled():
-            chosen = crew.visit_guard(chosen, self.state["visits"], week, bands, rank)
+        chosen = plan_visits(week, book, {k: policy.risk_band(feats[k], None) for k in book},
+                             self.state["visits"], self.state.get("warned", {}), self.state["files"])
         found: dict[str, str] = {}
         for bid, why in chosen:
             try:

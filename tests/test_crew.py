@@ -161,8 +161,11 @@ def test_growth_runway_raises_before_the_limit_and_more_at_the_close(tmp_path):
     a = DeskAgent("r", tmp_path, DeskTools(d, tmp_path), ready_wait_s=0)
     assert drawn_growth({"1": 4000, "2": 4100, "3": 4200, "4": 4300}, 4) == 100
     assert drawn_growth({"4": 4300}, 4) == 0
-    steady = {"util": 0.86, "credits_change": 0.0, "credit_falls_in_a_row": 0, "swing": 0.1, "drawn_growth": 100}
+    steady = {"util": 0.86, "credits_change": 0.05, "credit_falls_in_a_row": 0, "swing": 0.1, "drawn_growth": 100}
     book = {"G": {"limit": 5000, "drawn": 4300, "group": None}}
+    dec = {"G": {"limit": 5000}}
+    a._keep_fed(book, dec, Caps(funds=50_000), {"G": {**steady, "credits_change": 0.0}}, {}, week=6)
+    assert dec["G"]["limit"] == 5000                       # drawn up on flat receipts: not fed
     dec = {"G": {"limit": 5000}}
     a._keep_fed(book, dec, Caps(funds=50_000), {"G": dict(steady)}, {}, week=6)
     assert dec["G"]["limit"] == 5060                       # (4300 + 3*100) * 1.1
@@ -188,3 +191,23 @@ def test_a_raise_is_held_while_the_desk_is_over_its_funds():
     assert new == 1000 and any(r["name"] == "unallocated" and not r["ok"] for r in rows)
     new, _, _ = check_move("A", 1200, book, Caps(funds=10_000, free=80))
     assert new == 1080
+
+
+def test_red_freeze_security_and_staged_request(tmp_path):
+    from desk.checks import Caps
+    d = FakeDesk()
+    a = DeskAgent("s", tmp_path, DeskTools(d, tmp_path), ready_wait_s=0)
+    a.state["files"] = {"W": '{"asks_for": 11000, "notes": "Asks for more to hire trucks and sell to small builders."}',
+                        "R": "{}"}
+    a.state["warned"] = {"R": "week 1: Shop open and tidy. Fewer cartons than the stock list."}
+    ok = {"util": 0.9, "credits_change": 0.0, "credit_falls_in_a_row": 0, "swing": 0.1}
+    book = {"W": {"limit": 8000, "drawn": 7000, "group": None}, "R": {"limit": 9000, "drawn": 8000, "group": None}}
+    dec = {"W": {"limit": 8000}, "R": {"limit": 9000}}
+    rows = a._keep_fed(book, dec, Caps(funds=50_000), {"W": {**ok, "staged_request": True}, "R": dict(ok)},
+                       {"R": "Shop open and tidy. Fewer cartons than the stock list."}, week=1)
+    assert dec["R"]["limit"] == 8000 and dec["R"]["security"] is True and rows["R"][0]["name"] == "red_freeze"
+    assert dec["W"]["limit"] == 8300                       # a tenth of the 3000 extra
+    dec = {"W": {"limit": 8300}, "R": {"limit": 8000}}
+    a._keep_fed(book, dec, Caps(funds=50_000), {"W": {**ok, "staged_request": True, "new_spend": True}, "R": dict(ok)},
+                {}, week=2)
+    assert dec["W"]["limit"] == 9050                       # then a quarter more: the account shows trucks

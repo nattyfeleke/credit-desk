@@ -194,6 +194,11 @@ function trend(){
    <text x="${sx(q.x)}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--muted)">${q.l}</text>`).join("")}</svg>`;
 }
 
+function stopTrend(){
+  return `<table><tr><th>Run</th><th>Version</th><th>Stopped</th><th>Left</th><th>Score</th></tr>${RUNS.map(r=>{
+    const st=Object.values(r.outcome).filter(o=>(o.status||'').includes('stopped')).length, lf=Object.values(r.outcome).filter(o=>(o.status||'').includes('left')).length;
+    return `<tr><td>${r.meta.kind==='practice'?'P':'G'}${String(r.meta.n).padStart(2,'0')}</td><td>${esc(r.meta.commit||'')}</td><td>${st} of ${r.borrowers.length}</td><td>${lf}</td><td>${r.meta.score??'–'}</td></tr>`}).join('')}</table>`;
+}
 function spark(R,b){
   const ws=[...Array(13)].map((_,i)=>i+1).filter(w=>R.grid[b][w]); if(!ws.length) return "";
   const L=ws.map(w=>R.grid[b][w].limit||0), D=ws.map(w=>R.grid[b][w].drawn||0), mx=Math.max(...L,...D,1);
@@ -219,8 +224,9 @@ function show(i){
    <div class="card"><div class="muted">Weeks worked</div><div class="big">${R.weeks_done.length}/13</div><div class="muted">Brier ${Object.entries(R.brier).map(([w,v])=>'w'+w+' '+v).join(' · ')||'–'}</div></div>
    <div class="card"><div class="muted">Version</div><div class="big" style="font-size:18px">${esc(m.commit||'–')}</div><div class="muted"><a href="${esc(m.link)}" target="_blank" rel="noopener">${esc(m.run_id)}</a></div></div>
   </div>
-  <div class="two"><div><h2>What changed before this run</h2>${m.changes.length?`<ul class="changes">${m.changes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'<div class="muted">nothing recorded</div>'}</div>
-   <div><h2>Score across runs</h2>${trend()}</div></div>`;
+  <div class="two"><div><h2>What changed before this run</h2>${m.changes.length?`<ul class="changes">${m.changes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'<div class="muted">nothing recorded</div>'}
+   <h2>What this run taught us</h2>${(m.learned||[]).length?`<ul class="changes">${m.learned.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'<div class="muted">not analysed yet</div>'}</div>
+   <div><h2>Score across runs</h2>${trend()}<h3>Stopped trading, by run</h3>${stopTrend()}</div></div>`;
 
   h+=`<h2>Borrowers, week by week</h2><div class="muted" style="margin-bottom:6px">Each cell: final limit / drawn, then the move.
    <span class="up">▲</span> raised, <span class="down">▼</span> cut, 👁 officer visit, 🔒 security, ✖ stopped trading. Click a cell for the crew's reasoning.</div>

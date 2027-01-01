@@ -10,6 +10,9 @@
   "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
  ],
  "changes": [
+  "Agent rewritten as a LangGraph StateGraph (open_week, read_statements, plan_visits, analyst, workout, reviewer, apply_checks, outlooks)",
+  "keep_fed / feed_need / free_funds code rules: healthy borrowers never cut under drawn + suppliers waiting",
+  "Security only for borrowers the records rate red; harsh-step budget",
   "Week 1 token refused, redone by hand; HTTP client rebuilt on refusal from week 2"
  ],
  "score": 0,
@@ -25,5 +28,14 @@
   "errors.log",
   "world_tools.json",
   "start_shape.json"
+ ],
+ "learned": [
+  "4 stopped (was 6): B03, B07, B08 in the quarter, B10 in week 15",
+  "The desk answered over_the_desk_funds as a normal result and we recorded raises that never happened (B07, B08)",
+  "The desk started over its funds and a stopped borrower's drawn stays used 12 weeks: raises were blocked most of the quarter",
+  "B08 (school supplies, steady, no request) was trimmed 6312 -> 1709 in weeks 1-4, then its season came (+1467 a week) and it stopped",
+  "Statement net outflow (out - in) tracks drawn with one week's lag: last year's statements (weeks -52..-21) can show a season ahead",
+  "Visits matched the closed files (tills closed, fewer cartons than the stock list) but the word list rated them green",
+  "7 weeks got no answer although the reply wait was 50 s: the reply timeout is shorter; reply within 8 s now"
  ]
 }

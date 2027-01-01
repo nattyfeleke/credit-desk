@@ -41,7 +41,8 @@ def main() -> None:
     ap.add_argument("run_id")
     ap.add_argument("--n", type=int, required=True, help="practice run number")
     ap.add_argument("--title", required=True)
-    ap.add_argument("--changes", default="", help="what changed before this run (one line per change)")
+    ap.add_argument("--changes", action="append", default=[], help="what changed before this run (repeat per change)")
+    ap.add_argument("--learned", action="append", default=[], help="what this run taught us (repeat per lesson)")
     ap.add_argument("--grade", help="grade.json taken from the run's debrief")
     ap.add_argument("--commit", help="the commit that played (default: from version.json)")
     ap.add_argument("--kind", default="practice")
@@ -55,7 +56,8 @@ def main() -> None:
         (dest / "grade.json").write_text(json.dumps(grade, indent=1), encoding="utf-8")
     meta = {"n": a.n, "kind": a.kind, "run_id": a.run_id, "title": a.title, "link": LINK.format(run_id=a.run_id),
             "commit": a.commit or version.get("commit"), "models": version.get("models"),
-            "changes": [c.strip() for c in a.changes.split("\n") if c.strip()],
+            "changes": [c.strip() for x in a.changes for c in x.split("\n") if c.strip()],
+            "learned": [c.strip() for x in a.learned for c in x.split("\n") if c.strip()],
             "score": (grade or {}).get("composite"), "files": got}
     (dest / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(f"archived {a.run_id} -> {dest.relative_to(ROOT)} ({len(got)} files, score {meta['score']})")
