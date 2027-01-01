@@ -506,9 +506,9 @@ class DeskAgent:
             for k in slack:
                 if want <= free:
                     break
-                # fund real needs before room parked for later (cohort hint, 2027-01-01): trim to what it needs
-                # now, not to last year's peak; a season that shows is fed again by feed_need
-                floor = max(need[k], math.ceil(book[k]["drawn"] * 1.10))
+                # trimmed to today's need (P18), a seasonal borrower was cut in week 2 and ran over its limit when
+                # its season came; its season room stays (keep), only room above that is handed back
+                floor = max(keep[k], math.ceil(book[k]["drawn"] * 1.10))
                 if decisions[k]["limit"] > floor:
                     gain = decisions[k]["limit"] - floor
                     rows.setdefault(k, []).append({"name": "free_funds", "ok": False, "detail":
