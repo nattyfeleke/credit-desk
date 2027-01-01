@@ -1,0 +1,32 @@
+{
+ "n": 16,
+ "kind": "practice",
+ "run_id": "01a2d0d4-dd82-7493-8478-f5ec78fa676b",
+ "title": "P16: season and lot raise only once they show",
+ "link": "https://simhours.10academy.org/play/runs/01a2d0d4-dd82-7493-8478-f5ec78fa676b",
+ "commit": "ab2392c",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "A season or a lot raises only once drawn rises or the limit is nearly used; a lot after a clean visit"
+ ],
+ "learned": [
+  "0 of 14 again in the 60,357 world: the week-1 coffee raises were gone, still wrong from week 1",
+  "Moves land 28-42 s after each tick while the reply timeout is 20 s: the book may be read before our moves"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "brief.json",
+  "pages.json",
+  "files.json",
+  "world_tools.json",
+  "start_shape.json"
+ ]
+}
