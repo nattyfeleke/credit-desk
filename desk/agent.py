@@ -43,6 +43,8 @@ SEASON_AHEAD = 5  # weeks of last year's seasonal rise a limit is set ahead for
 # limit in weeks 1-2 (80% used) and the metal works later needed all of it: of the 19 runs P05-P23 it stopped in
 # 7 of the 13 where it was cut by more than 2% before week 13, and in none of the 6 where it was not
 SLACK_USE = 0.75
+SELLER_WEEKS = 2       # weeks of deliveries to buyers on this book that a healthy credit seller gets room to carry
+SELLER_LAST_WEEK = 3   # its room is made in weeks 1-3: later the desk is over its funds and can raise no one
 RUNWAY, RUNWAY_END = 3, 8  # weeks of drawn growth a limit must cover; from week 12 the book runs on unattended
 
 
@@ -236,6 +238,10 @@ class DeskAgent:
             if re.search(r"approved certificates", past, re.I) and not policy.WARN_SIGNS.search(past):
                 feats[bid]["protect"] = ("the bureau has approved its certificates: carry it until the bureau pays "
                                          "(closed file 6: frozen at drawn, it stopped two weeks before the money came)")
+            if policy.CREDIT_SELLER.search(past) and not policy.WARN_SIGNS.search(past):
+                feats[bid]["protect"] = "sells on credit and its own shop is busy: short only while its buyers pay late"
+            names = {str(x.get("name")) for k, x in book.items() if k != bid}
+            feats[bid]["book_buyers"] = policy.receipts_from(rows, names)
             feats[bid]["new_spend"] = any(re.search(r"truck|van|driver|transport|vehicle|deliver", w, re.I)
                                           for r in rows[-3:] for w in (r.get("who") or []))
             if not b.get("stopped"):
@@ -438,12 +444,14 @@ class DeskAgent:
                 d["limit"] = float(need[bid])
                 d["urgency"] = (num(f.get("weeks_over_limit"), 0) or 0) * 10_000 + (num(f.get("suppliers_waiting"), 0) or 0)
         free = caps.free if caps.free is not None else caps.funds - total_exposure(book)
+        self._seller_room(book, decisions, feats, bands, free, week, rows)
         want = sum(max(0.0, decisions[k]["limit"] - book[k]["limit"]) for k in bands)
         if want > free:
             # tutor, 2027-01-01: a desk that leaves limits as they are is wrong every week. Over its funds, the
             # unused room moves to the borrowers that need it: low-use borrowers, and records-only red ones
             # (held at what they will need, never below drawn, so not a harsh step)
             slack = sorted((k for k, band in bands.items() if (band != "red" or k not in warned)
+                            and k not in self.state.get("seller_room", {})   # its room is for later: not idle
                             and book[k]["limit"] > 0 and book[k]["drawn"] / book[k]["limit"] < SLACK_USE
                             and decisions[k]["limit"] <= book[k]["limit"]),
                            key=lambda k: (bands[k] != "red", book[k]["drawn"] / book[k]["limit"]))
@@ -459,6 +467,54 @@ class DeskAgent:
                     decisions[k]["limit"] = float(floor)
                     free += gain
         return rows
+
+    def _seller_room(self, book: dict, decisions: dict, feats: dict, bands: dict, free: float, week: int,
+                     rows: dict) -> None:
+        """A healthy supplier that sells on credit to other borrowers here (closed file 4) is never late, until its
+        buyers pay late or stop. It asks for nothing, so its room has to be made before it is short: in weeks 1-3 it
+        comes before every other raise. The money is room nobody uses well: a borrower that lost its main customer
+        is held at what it has drawn (it stopped in all 19 practice runs, whatever it was given), and a coffee limit too
+        small for a whole lot goes down to what the house will draw without one."""
+        plan = self.state.setdefault("seller_room", {})
+        warned = self.state.get("warned", {})
+        for bid in bands:
+            seen = " ".join(self.state["visits"].get(bid, []))
+            if bid in warned or not policy.CREDIT_SELLER.search(seen):
+                plan.pop(bid, None)
+            elif bid not in plan and week <= SELLER_LAST_WEEK:
+                plan[bid] = math.ceil(book[bid]["drawn"] + SELLER_WEEKS * (num(feats[bid].get("book_buyers"), 0) or 0))
+        for bid, target in plan.items():
+            d, old = decisions[bid], book[bid]["limit"]
+            if d["limit"] < old and d["limit"] < target:
+                d["limit"] = min(old, float(target))
+            for k in bands:   # what was taken for the seller is not handed back to the one that gave it
+                if k in self.state.get("seller_donors", []) and decisions[k]["limit"] > book[k]["limit"]:
+                    decisions[k]["limit"] = float(book[k]["limit"])
+            if old >= target or week > SELLER_LAST_WEEK:
+                continue
+            others = [k for k in bands if k != bid]
+            for k in others:
+                if decisions[k]["limit"] > book[k]["limit"]:
+                    decisions[k]["limit"] = float(book[k]["limit"])
+            have = free + sum(max(book[k]["limit"], book[k]["drawn"]) - max(decisions[k]["limit"], book[k]["drawn"])
+                              for k in others)
+            donors = [(k, math.ceil(book[k]["drawn"])) for k in others if feats[k].get("staged_request")]
+            donors += [(k, math.ceil(book[k]["drawn"] * 1.35)) for k in others
+                       if (num(feats[k].get("lot"), 0) or 0) > 0 and not feats[k].get("staged_request")
+                       and book[k]["drawn"] / max(book[k]["limit"], 1) < SLACK_USE]
+            for k, floor in donors:
+                if have >= target - old:
+                    break
+                if floor < decisions[k]["limit"]:
+                    have += decisions[k]["limit"] - max(floor, book[k]["drawn"])
+                    rows.setdefault(k, []).append({"name": "seller_room", "ok": False, "detail":
+                        f"room moved to {bid}, a healthy supplier whose buyers pay late: {decisions[k]['limit']:.0f} -> {floor}"})
+                    decisions[k]["limit"] = float(floor)
+                    self.state.setdefault("seller_donors", []).append(k)
+            rows.setdefault(bid, []).append({"name": "seller_room", "ok": False, "detail":
+                f"busy shop that sells on credit to borrowers here: room for {SELLER_WEEKS} weeks of their deliveries, "
+                f"{old:.0f} toward {target}, before the desk runs out of funds ({have:.0f} to move)"})
+            d["limit"], d["urgency"] = float(target), 1_000_000
 
     def _stage(self, bid: str, b: dict, d: dict, f: dict, rows: dict) -> None:
         """Closed file 2: a borrower that lost its main customer and asks for money to sell to smaller buyers

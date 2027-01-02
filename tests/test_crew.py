@@ -232,3 +232,55 @@ def test_free_funds_leaves_a_well_used_limit_alone(tmp_path):
     feats["SHORT"]["suppliers_waiting"] = 500
     a._keep_fed(book, dec, Caps(funds=20_000, free=0.0), feats, {}, week=1)
     assert dec["SHORT"]["limit"] > 5000 and dec["USED"]["limit"] == 5980 and dec["IDLE"]["limit"] < 3000
+
+
+BUSY = "Yard busy. The clerk keeps a list of builders and contractors who buy on three weeks' credit."
+FAILING = "Yard full. The clerk keeps a list of builders and contractors who buy on three weeks' credit. " \
+          "Two of the four tills are closed."
+
+
+def test_selling_on_credit_is_a_warning_only_with_closed_tills():
+    """All 9 practice runs where the steel wholesaler's yard was busy scored 0: the shared words froze a healthy supplier."""
+    from desk import policy
+    flat = {"util": 0.83, "credits_change": 0.0, "credit_falls_in_a_row": 0}
+    assert policy.risk_band(flat, BUSY) == "green"
+    assert policy.risk_band(flat, FAILING) == "red"
+
+
+def _seller_desk(tmp_path, seen):
+    from desk.checks import Caps
+    a = DeskAgent("r", tmp_path, DeskTools(FakeDesk(), tmp_path), ready_wait_s=0)
+    flat = {"util": 0.5, "credits_change": 0.0, "credit_falls_in_a_row": 0, "swing": 0.1, "drawn_growth": 0}
+    book = {"STEEL": {"limit": 7000, "drawn": 5800, "group": None},
+            "BUILD": {"limit": 7000, "drawn": 5950, "group": None},
+            "OTHER": {"limit": 5000, "drawn": 4900, "group": None}}
+    feats = {k: dict(flat) for k in book}
+    feats["STEEL"]["book_buyers"] = 1000
+    feats["BUILD"]["staged_request"] = True
+    feats["OTHER"]["suppliers_waiting"] = 400
+    a.state["visits"]["STEEL"] = [f"w1: {seen}"]
+    visits = {"STEEL": seen}
+    if seen == FAILING:
+        a.state["warned"] = {"STEEL": seen}
+    return a, book, feats, visits, lambda: Caps(funds=30_000, free=500.0)
+
+
+def test_a_busy_credit_seller_gets_room_first_and_keeps_it(tmp_path):
+    a, book, feats, visits, caps = _seller_desk(tmp_path, BUSY)
+    dec = {k: {"limit": v["limit"]} for k, v in book.items()}
+    a._keep_fed(book, dec, caps(), feats, visits, week=1)
+    assert dec["STEEL"]["limit"] == 7800        # drawn + two weeks of deliveries to buyers on this book
+    assert dec["BUILD"]["limit"] == 5950        # held at drawn: its room pays for it, and it is not a harsh step
+    assert dec["OTHER"]["limit"] == 5000        # other raises wait
+    book["STEEL"]["limit"], book["BUILD"]["limit"] = 7800, 5950
+    dec = {k: {"limit": v["limit"]} for k, v in book.items()}
+    dec["STEEL"]["limit"] = 5800                # a model that asks to cut it is overruled
+    a._keep_fed(book, dec, caps(), feats, visits, week=4)
+    assert dec["STEEL"]["limit"] == 7800        # 74% used, and free_funds still does not take the room back
+
+
+def test_a_failing_credit_seller_gets_no_room(tmp_path):
+    a, book, feats, visits, caps = _seller_desk(tmp_path, FAILING)
+    dec = {k: {"limit": v["limit"]} for k, v in book.items()}
+    a._keep_fed(book, dec, caps(), feats, visits, week=1)
+    assert dec["STEEL"]["limit"] == 5800 and not a.state.get("seller_room")
