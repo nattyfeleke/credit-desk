@@ -266,6 +266,13 @@ class DeskAgent:
         for bid, finding in visits.items():
             if policy.WARN_SIGNS.search(str(finding)) and bid not in warned:
                 warned[bid] = f"week {s['week']}: {finding}"
+        for bid in s["book"]:
+            # a borrower whose main customer slowed down shows it in its file before any visit. It stopped in all 19
+            # practice runs, whatever it was given, and was the largest loss: about 14% of the book with room and no
+            # security, about 10.5% in the two runs that held it at drawn and registered its stock in weeks 1-2
+            note = re.search(r"main customer has slowed[^.\"]*", str(self.state["files"].get(bid, "")), re.I)
+            if note and bid not in warned:
+                warned[bid] = f"its file: {note.group(0)}"
         for bid, earlier in warned.items():  # a warning sign seen once stays on the file
             if bid in s["book"] and bid not in visits:
                 visits[bid] = f"(earlier visit, {earlier})"
@@ -393,6 +400,8 @@ class DeskAgent:
             # never cut under last year's peak before the valuation: room cut now is not there when it is needed,
             # because a desk over its funds can't raise anyone
             keep[bid] = max(need[bid], math.ceil((b["drawn"] + waiting + (num(f.get("season_peak"), 0) or 0) + lot) * 1.05))
+            if b["limit"] > 0 and b["drawn"] / b["limit"] >= SLACK_USE:
+                keep[bid] = max(keep[bid], math.ceil(b["limit"]))  # well used and not failing: no cut, whoever asks
         warned = self.state.get("warned", {})
         for bid, band in bands.items():
             d, old = decisions[bid], book[bid]["limit"]
@@ -700,6 +709,13 @@ class DeskAgent:
     def _apply(self, week: int, book: dict, decisions: dict, caps: Caps, feats: dict, visits: dict) -> dict:
         counts = {"changed": 0, "corrected": 0, "blocked": 0, "security": 0}
         guards = self._keep_fed(book, decisions, caps, feats, visits, week)
+        # two harsh steps in four weeks are free: when more borrowers need security, the ones using most of their
+        # limit go first (they run over it, and stop, first; security counts only from two weeks before a stop)
+        want = [k for k, d in decisions.items() if k in book and isinstance(d, dict) and d.get("security")
+                and not book[k].get("stopped") and not book[k].get("security") and k not in self.state["security"]
+                and policy.risk_band(feats[k], visits.get(k)) == "red"]
+        want.sort(key=lambda k: -book[k]["drawn"] / max(book[k]["limit"], 1))
+        first = set(want[:max(0, 2 - self._harsh_count(week))])
         for bid in crew.portfolio_order(book, decisions):  # cuts first (they free funds), then raises, safest first
             d, b = decisions[bid], book[bid]
             old = b["limit"]
@@ -773,9 +789,10 @@ class DeskAgent:
                                reason=f"not asked: the records rate it {band}, not red; a borrower with a choice of "
                                       f"bank may repay and leave when asked", **self.tracer.link())
             elif d.get("security") and bid not in self.state["security"] and not b.get("security") \
-                    and self._harsh_count(week) >= 2:
+                    and (self._harsh_count(week) >= 2 or bid not in first):
                 self.rec.write("security", run_id=self.run_id, week=week, borrower=bid, deferred=True,
-                               reason="deferred: 2 harsh steps already in 4 weeks (security counts as one)",
+                               reason="deferred: only 2 harsh steps in 4 weeks are free (security counts as one), and "
+                                      "borrowers nearer their limit go first",
                                **self.tracer.link())
             elif d.get("security") and bid not in self.state["security"] and not b.get("security"):
                 reason = str(d.get("security_reason") or d.get("reason") or "")[:300]

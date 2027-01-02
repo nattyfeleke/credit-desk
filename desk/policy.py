@@ -130,7 +130,7 @@ BAD_WORDS = re.compile(r"thin|late|arrear|below|unpaid|bounced|returned|closed|e
 # signs the closed files tie to a stop, whatever else the officer saw (a full yard does not cancel them)
 WARN_SIGNS = re.compile(r"fewer \w+ than|tills? (?:are |is )?closed|moved to another office|paid nothing|"
                         r"pays? no one|cash withdrawn|withdrawn at head office|matching sums|no advance|"
-                        r"isn'?t countersigned|not countersigned|stock below", re.I)
+                        r"isn'?t countersigned|not countersigned|stock below|main customer has slowed", re.I)
 # Selling on credit is not failure by itself. The steel wholesaler's clerk keeps the same list of credit buyers in
 # every run; only "two of the four tills are closed" goes with falling counter sales. With "weeks' credit" as a
 # warning sign the healthy one ("yard busy", counter sales flat) was frozen too, and all 9 such practice runs scored 0.
