@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Iterator
 
 FILE_NAME = "desk.jsonl"
-TYPES = {"run_start", "week_open", "decision", "visit", "security", "outlook", "outcome", "score", "note"}
+TYPES = {"run_start", "week_open", "decision", "visit", "security", "outlook", "outcome", "score"}
 
 
 def _now() -> str:

@@ -6,8 +6,11 @@ and what changed before it, every borrower week by week, each decision as the cr
 workout proposal, the reviewer's verdict, the code checks, the final limit and its reason), what each agent
 did each week, and the outlooks beside what happened.
 
+Without a browser, read **[INDEX.md](INDEX.md)** (every run on one line, and what shows across runs) and each folder's `SUMMARY.md`.
+
 | File | What it holds |
 |---|---|
+| `SUMMARY.md` | the run to read: score, version, each week's decisions with evidence and reason, outlooks beside what happened |
 | `meta.json` | run number, run id and link, the commit that played, the changes before it, the score |
 | `grade.json` | the grade from the run's debrief: axes and each weekly case |
 | `desk.jsonl` | every record the desk wrote: week_open, decision (proposal, review, checks, final), visit, security, outlook, outcome |

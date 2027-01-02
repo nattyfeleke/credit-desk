@@ -54,10 +54,12 @@ def pipe_rows(data: Any) -> list[dict]:
         w, kind, who, amt = num(parts[0]), parts[1].lower(), parts[2], num(parts[3].replace(",", ""))
         if w is None or amt is None or kind not in ("in", "out"):
             continue
-        row = weeks.setdefault(w, {"week": w, "in": 0.0, "out": 0.0, "drawn": None, "note": "", "parties": {}})
+        row = weeks.setdefault(w, {"week": w, "in": 0.0, "out": 0.0, "drawn": None, "note": "", "parties": {}, "ins": {}})
         row[kind] += amt
         row["parties"][who] = row["parties"].get(who, 0) + (amt if kind == "in" else -amt)
         row.setdefault("who", set()).add(who)
+        if kind == "in":
+            row["ins"][who] = row["ins"].get(who, 0) + amt
     out = []
     for w in sorted(weeks):
         r = weeks.pop(w)
@@ -66,6 +68,12 @@ def pipe_rows(data: Any) -> list[dict]:
         r["note"] = ", ".join(f"{k} {v:+.0f}" for k, v in top)[:80]
         out.append(r)
     return out
+
+
+def receipts_from(rows: list[dict], names: set, weeks: int = 8) -> float:
+    """Average weekly money in from these counterparties over the last weeks read (buyers on the same book)."""
+    last = rows[-weeks:]
+    return sum(v for r in last for who, v in (r.get("ins") or {}).items() if who in names) / len(last) if last else 0.0
 
 
 def statement_rows(data: Any) -> list[dict]:
@@ -122,7 +130,11 @@ BAD_WORDS = re.compile(r"thin|late|arrear|below|unpaid|bounced|returned|closed|e
 # signs the closed files tie to a stop, whatever else the officer saw (a full yard does not cancel them)
 WARN_SIGNS = re.compile(r"fewer \w+ than|tills? (?:are |is )?closed|moved to another office|paid nothing|"
                         r"pays? no one|cash withdrawn|withdrawn at head office|matching sums|no advance|"
-                        r"isn'?t countersigned|not countersigned|weeks'? credit|stock below", re.I)
+                        r"isn'?t countersigned|not countersigned|stock below|main customer has slowed", re.I)
+# Selling on credit is not failure by itself. The steel wholesaler's clerk keeps the same list of credit buyers in
+# every run; only "two of the four tills are closed" goes with falling counter sales. With "weeks' credit" as a
+# warning sign the healthy one ("yard busy", counter sales flat) was frozen too, and all 9 such practice runs scored 0.
+CREDIT_SELLER = re.compile(r"weeks'? credit", re.I)
 GOOD_WORDS = re.compile(r"match|healthy|busy|full|steady|growing|on time|as stated|good|strong", re.I)
 
 

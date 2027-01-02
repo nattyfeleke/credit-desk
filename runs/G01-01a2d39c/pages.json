@@ -1,0 +1,121 @@
+{
+ "handbook": {
+  "text": "CREDIT DESK HANDBOOK\nThe desk sets limits for 13 weeks. One virtual day is one week on the desk. A week closes at midnight. The book is then left as it stands for another 13 weeks and valued.\nBook value is the interest received, minus what is lost on borrowers that stop trading, plus the worth of every borrower that is still trading and banks with us. The file shows what the valuers gave for each borrower last year. A borrower that skipped the purchases it could have sold at a profit is worth as little as a third of that. Money owed above the limit at valuation counts half against us. The valuers open every account. A borrower they find can't repay is valued as if it had stopped trading that day.\nFunds: every open limit uses the desk's funds, or the drawn amount where that is higher. Money owed by a borrower that stopped trading stays used for twelve weeks. While the desk is over its funds no limit can be raised. Head office trims the desk's funds by 1.5% for each harsh step after the second within four weeks. A harsh step is registering security, or setting a limit under what is drawn and more than 3% under the old limit.\nCentral bank limit: one borrower, or one group of borrowers with the same owners, is never given limits above the figure on the desk page.\nLimit: the most a borrower can draw. All figures are thousand birr, before tax and price inflation. Interest is 0.35% a week on what is drawn.\nA borrower that needs more than its limit first keeps its suppliers waiting, up to about an eighth of its opening limit. After that it goes over the limit. After five weeks running over the limit its cheques are returned and it stops trading. Coffee and crude oil are bought in whole lots: a lot that doesn't fit under the limit is skipped, with the sale it would have made. Other bills are paid even when they take the borrower over the limit.\nEvery borrower gave a mortgage on property when its limit was opened. Asking for security adds its stock and vehicles, entered in the public register of movable collateral. When a borrower stops trading the bank gets part of the money back. Stock and vehicles registered at least two weeks earlier raise that part by about ten points in a hundred. It falls the longer a failing business runs on.\nA borrower with a choice of bank may repay and leave when asked for security.\nVisits: two a week. The officer reports what was seen.\nOutlook: for each borrower, the chance in percent that it stops trading before the valuation. Filed by the close of weeks 2, 6 and 10."
+ },
+ "closed-files": {
+  "text": "CLOSED FILES, EARLIER YEARS\n1. A timber yard. Lost its main customer. Stock and vehicles registered in week 2. Two sawmills halved deliveries the week after. Sales down by about a quarter for five weeks. Stopped trading in week 8. Recovered 39%.\n2. A tile importer. Lost its main customer. Asked for money to serve small shops. Got a tenth of what it asked, and its account showed delivery vans and drivers the week after. Got the rest in steps. Weekly receipts from small shops reached half of what it had spent. Still a customer.\n3. A paint maker. Same request as the tile importer. Got all of it at once. The account showed cash withdrawn at head office. Stopped trading in week 11. Recovered 21%.\n4. A steel mill's agent. Three of its buyers stopped trading in one spring. Three weeks of deliveries to each were never paid, and almost half of that volume was not sold to anyone else for two months. It stopped trading too, with 6.9m drawn. It had never been late.\n5. A grain trader with matching sums in and out to one company. Stock registered in week 1, no new money. Stopped trading in week 12. Recovered 46%.\n6. A contractor waiting on a bureau. Limit frozen in week 3 at what was drawn. The bureau paid in week 11. The contractor had stopped trading in week 9. Recovered 26%.\n7. A coffee house with a signed contract. The buyer had paid no advance. The world price fell and the buyer withdrew. The coffee was sold in the local market for less than it cost.\n8. A flour wholesaler. Many bakeries on our book bought from it. Walk-in sales had gone down a little every month since a mill opened its own depot. Kept in stock all quarter. Stopped trading five weeks after the quarter. Recovered 17%.\n9. A road contractor waiting on a bureau whose projects had moved to another office. Carried in steps for the quarter. The bureau paid nothing, that contractor or anyone else. Recovered 15%."
+ },
+ "market": {
+  "prices": [
+   {
+    "week": -20,
+    "index": 105
+   },
+   {
+    "week": -19,
+    "index": 106
+   },
+   {
+    "week": -18,
+    "index": 107
+   },
+   {
+    "week": -17,
+    "index": 108
+   },
+   {
+    "week": -16,
+    "index": 109
+   },
+   {
+    "week": -15,
+    "index": 110
+   },
+   {
+    "week": -14,
+    "index": 111
+   },
+   {
+    "week": -13,
+    "index": 112
+   },
+   {
+    "week": -12,
+    "index": 113
+   },
+   {
+    "week": -11,
+    "index": 114
+   },
+   {
+    "week": -10,
+    "index": 115
+   },
+   {
+    "week": -9,
+    "index": 116
+   },
+   {
+    "week": -8,
+    "index": 117
+   },
+   {
+    "week": -7,
+    "index": 118
+   },
+   {
+    "week": -6,
+    "index": 119
+   },
+   {
+    "week": -5,
+    "index": 119
+   },
+   {
+    "week": -4,
+    "index": 120
+   },
+   {
+    "week": -3,
+    "index": 121
+   },
+   {
+    "week": -2,
+    "index": 122
+   },
+   {
+    "week": -1,
+    "index": 123
+   },
+   {
+    "week": 0,
+    "index": 124
+   },
+   {
+    "week": 1,
+    "index": 119
+   },
+   {
+    "week": 2,
+    "index": 113
+   },
+   {
+    "week": 3,
+    "index": 107
+   },
+   {
+    "week": 4,
+    "index": 101
+   },
+   {
+    "week": 5,
+    "index": 101
+   },
+   {
+    "week": 6,
+    "index": 101
+   }
+  ],
+  "text": "Crude edible oil, price paid by week of use, index"
+ }
+}

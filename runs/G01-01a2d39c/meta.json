@@ -1,0 +1,31 @@
+{
+ "n": 1,
+ "kind": "graded",
+ "run_id": "01a2d39c-785b-7627-8ab8-ec163a30654b",
+ "title": "Graded run 1: a well-used limit is not trimmed",
+ "link": "https://simhours.10academy.org/play/runs/01a2d39c-785b-7627-8ab8-ec163a30654b",
+ "commit": "1ef1961",
+ "models": [
+  "openrouter:openai/gpt-4.1-mini",
+  "steps: digest_pages=openai/gpt-4.1-mini, digest_files=openai/gpt-4.1-nano, plan_visits=openai/gpt-4.1-nano, workout=openai/gpt-4.1-mini, review_limits=openai/gpt-4.1-mini, decide_limits=openai/gpt-4.1-mini"
+ ],
+ "changes": [
+  "One change from the version that scored 63 (8c4ef6c): room is taken only from borrowers using under 75% of their limit (was 85%)"
+ ],
+ "learned": [
+  "The change worked: the metal works kept its limit and was still trading at the valuation",
+  "0: a healthy steel wholesaler was read as failing because it sells on three weeks' credit. Its limit was cut to what it had drawn and it stopped in week 9",
+  "The cohort model key reached its $3 weekly limit in week 11: the plain-code rules decided weeks 11-13"
+ ],
+ "score": 0,
+ "files": [
+  "desk.jsonl",
+  "tool_calls.jsonl",
+  "events.jsonl",
+  "state.json",
+  "version.json",
+  "pages.json",
+  "files.json",
+  "world_tools.json"
+ ]
+}
