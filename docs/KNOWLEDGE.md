@@ -1,5 +1,7 @@
 # Week 4 knowledge pack: the credit desk
 
+> Study notes written before the first run. The policy in force is [CREDIT_POLICY.md](../CREDIT_POLICY.md); what the runs showed is in [RESULTS.md](../RESULTS.md).
+
 Study notes for the Week 4 brief (Debre Selam Bank credit desk, plus the interim lender world).
 Part 1 covers the suggested readings, part 2 adds what a credit officer would also know, part 3 lists the terms, and part 4 turns all of it into rules for the desk.
 

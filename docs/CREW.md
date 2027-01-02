@@ -1,5 +1,7 @@
 # The credit crew
 
+> In the graded runs the three model roles worked in G01 weeks 1-10 only. After that the plain-code rules made the proposals ([DESIGN.md](../DESIGN.md)).
+
 The desk runs as four roles, set up the way a bank's credit department separates duties. The rule
 behind it is the "four eyes" principle: whoever proposes a limit never approves it alone.
 Code: `desk/crew.py`; each role is a node of the LangGraph weekly flow in `desk/graph.py` (methods `node_*` in `desk/agent.py`).
